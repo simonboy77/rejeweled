@@ -7,6 +7,8 @@ func _ready() -> void:
 	$Board.score_changed.connect(_on_score_changed)
 	$Board.move_count_changed.connect(_on_move_count_changed)
 	$Board.refreshing_board.connect(_on_refreshing_board)
+	
+	$Lbl_Refresh.hide()
 
 func _on_score_changed(_oldScore, newScore):
 	$Lbl_Score.set_text("%d" % newScore)

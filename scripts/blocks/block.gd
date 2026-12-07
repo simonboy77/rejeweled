@@ -3,6 +3,7 @@ extends Node2D
 
 signal cleared()
 signal moved()
+signal spawned()
 
 var sprite = null; var type = 0
 
@@ -27,38 +28,20 @@ func _physics_process(delta):
 	progress_shake(delta)
 	progress_spin(delta)
 
-func is_moving():
-	return moving
+func is_moving():   return moving
+func is_clearing(): return clearing
+func is_spawning(): return spawning
+func is_busy():     return (is_moving() || is_clearing() || is_spawning())
 
-func is_clearing():
-	return clearing
+func is_gap():     return Globals.block_is_gap(type)
+func is_empty():   return Globals.block_is_empty(type)
+func is_basic():   return Globals.block_is_basic(type)
+func is_special(): return Globals.block_is_special(type)
 
-func is_spawning():
-	return spawning
-
-func is_busy():
-	return (is_moving() || is_clearing() || is_spawning())
-
-func is_gap():
-	return Globals.block_is_gap(type)
-
-func is_empty():
-	return Globals.block_is_empty(type)
-
-func is_special():
-	return Globals.block_is_special(type)
-
-func is_settled():
-	return (is_gap() || (!is_empty() && !is_busy()))
-
-func can_combo():
-	return Globals.block_can_combo(type)
-
-func can_swap():
-	return Globals.block_can_swap(type)
-
-func get_type():
-	return type
+func is_settled(): return (is_gap() || (!is_empty() && !is_busy()))
+func can_combo():  return Globals.block_can_combo(type)
+func can_swap():   return Globals.block_can_swap(type)
+func get_type():   return type
 
 func set_type(newType):
 	type = newType
@@ -67,19 +50,8 @@ func set_type(newType):
 func get_score():
 	return 1 if Globals.block_can_combo(type) else 0
 
-func random_type(allowSpecials := true, allowedBasics := []):
-	var newType = Globals.BLOCK_EMPTY
-	var specialChance = randf()
-	
-	if allowSpecials && (specialChance < Globals.RAINBOW_CHANCE):
-		newType = Globals.BLOCK_RAINBOW
-	else:
-		if allowedBasics.size():
-			newType = allowedBasics.pick_random()
-		else:
-			newType = Globals.basicBlockTypes.pick_random()
-	
-	set_type(newType)
+func random_type(blackList = [], rainbowChance = 0.0):
+	set_type(Globals.get_random_block(blackList, rainbowChance))
 
 func start_moves(targets, z, speed):
 	moveTargets.clear()
@@ -145,6 +117,7 @@ func progress_spawn(delta):
 		sprite.set_scale(Vector2(0.0, 0.0).lerp(Vector2(1.0, 1.0), spawnTime / Globals.BLOCK_SPAWN_TIME))
 		if spawnTime >= Globals.BLOCK_SPAWN_TIME:
 			spawning = false
+			spawned.emit()
 
 func progress_shake(delta):
 	if shaking:

@@ -250,12 +250,13 @@ vertical_alignment = 1
 
 [node name="Lbl_Refresh" type="Label" parent="Navigator/Screen_Board" unique_id=390621697]
 visible = false
-z_index = 1
+z_index = 100
 offset_top = 1260.0
 offset_right = 1400.0
 offset_bottom = 1540.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
 theme_override_constants/outline_size = 20
-theme_override_font_sizes/font_size = 200
+theme_override_font_sizes/font_size = 250
 text = "Refresh!"
 horizontal_alignment = 1
 vertical_alignment = 1

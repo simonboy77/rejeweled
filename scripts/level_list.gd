@@ -64,14 +64,14 @@ var level_6 = Level.new(8, 8, PackedByteArray([
 ]))
 
 var level_7 = Level.new(8, 8, PackedByteArray([
-	empty, empty, empty, empty, empty, empty, empty, empty,
-	empty, empty, empty, empty, empty, empty, empty, empty,
-	empty, empty, empty, empty, empty, empty, empty, empty,
-	empty, empty, empty, empty, empty, empty, empty, empty,
-	empty, empty, empty, empty, empty, empty, empty, empty,
-	empty, empty, empty, empty, empty, empty, empty, empty,
-	empty, empty, empty, empty, empty, empty, empty, empty,
-	empty, empty, empty, empty, empty, empty, empty, empty,
+	random, gap,    gap,    gap,    gap,    gap,    gap,    random,
+	random, gap,    random, random, random, random, gap,    random,
+	random, random, random, random, random, random, random, random,
+	random, gap,    random, random, random, random, gap,    random,
+	random, gap,    random, random, random, random, gap,    random,
+	random, gap,    random, gap,    gap,   random,  gap,    random,
+	random, gap,    random, gap,    gap,   random,  gap,    random,
+	random, random, random, gap,    gap,   random,  random, random
 ]))
 
 var level_8 = Level.new(8, 8, PackedByteArray([
@@ -121,4 +121,15 @@ var level_12 = Level.new(7, 7, PackedByteArray([
 	random, random, saw,    saw,    saw,    random, random,
 	random, random, random, random, random, random, random,
 	random, random, random, random, random, random, random,
+]))
+
+var level_13 = Level.new(1, 8, PackedByteArray([
+	empty,
+	empty,
+	empty,
+	empty,
+	empty,
+	empty,
+	empty,
+	empty,
 ]))
