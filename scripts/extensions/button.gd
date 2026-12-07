@@ -21,14 +21,17 @@ enum Style { Basic, Confirm, Cancel }
 @export var style: Style = Style.Basic
 
 func _ready() -> void:
+	# NOTE: this is needed to allow edits to the exported values to be reflected in the editor ui
 	if Engine.is_editor_hint():
-		# NOTE: this is needed to allow edits to the exported values to be reflected in the editor ui
-		EditorInterface.get_inspector().property_edited.connect(on_editor_property_changed)
+		# NOTE: due to https://github.com/godotengine/godot/issues/91713 EditorInterface can't be used directly
+		var editorInterface = Engine.get_singleton("EditorInterface")
+		if editorInterface:
+			editorInterface.get_inspector().property_edited.connect(on_editor_property_changed)
 
 func on_editor_property_changed(_property):
 	queue_redraw()
 
-func _draw():
+func _draw() -> void:
 	var colours = coloursBasic
 	if(style == Style.Confirm): colours = coloursConfirm
 	if(style == Style.Cancel):  colours = coloursCancel

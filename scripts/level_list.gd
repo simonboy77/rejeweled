@@ -1,3 +1,4 @@
+# NOTE: this script is a Project Global
 extends Node2D
 
 const random = Globals.BLOCK_RANDOM
@@ -97,9 +98,9 @@ var level_9 = Level.new(8, 8, PackedByteArray([
 
 var level_10 = Level.new(8, 8, PackedByteArray([
 	random, random, random, random, random, random, random, random,
-	random, random, random, rainb,  random, random, random, random,
-	random, random, bomb,   star,   saw,    random, random, random,
-	random, random, random, random, random, random, random, random,
+	random, random, bomb,   rainb,  random, random, random, random,
+	random, random, bomb,   star,   saw,    saw,    random, random,
+	random, random, random, star,   random, random, random, random,
 	random, random, random, random, random, random, random, random,
 	random, random, random, random, random, random, random, random,
 	random, random, random, random, random, saw,    bomb,   random,

@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://cikllwd38eqr"]
+[gd_scene format=3 uid="uid://cikllwd38eqr"]
 
-[ext_resource type="Script" path="res://scripts/block.gd" id="1_6w3sw"]
+[ext_resource type="Script" uid="uid://c4k71gl42hsjr" path="res://scripts/blocks/block.gd" id="1_6w3sw"]
 
-[node name="Block" type="Node2D"]
+[node name="Block" type="Node2D" unique_id=589429592]
 script = ExtResource("1_6w3sw")
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1781186212]

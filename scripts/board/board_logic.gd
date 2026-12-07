@@ -1,10 +1,15 @@
+@tool
 extends Node2D
 
+var Grid = null
 var thread: Thread
 var stopThread = false; var shouldRefresh = false
 
 func _init():
 	thread = Thread.new()
+
+func assign_grid_instance(gridInstance):
+	Grid = gridInstance
 
 func should_refresh():
 	return (shouldRefresh && !thread.is_alive())

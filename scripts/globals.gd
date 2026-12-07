@@ -1,4 +1,9 @@
+# NOTE: this script is a Project Global
+@tool
 extends Node2D
+
+# TODO: Settings, AdventureSelect, AdventureShop
+enum Screen { Home, Board, Test }
 
 const REFRESH_ANIM_TIME = 0.8
 const CELL_DIM = Vector2(170, 170) # IMPORTANT
@@ -7,6 +12,7 @@ const CELL_DIM = Vector2(170, 170) # IMPORTANT
 const BLOCK_TILES_PER_SECOND = 10; const SAW_TILES_PER_SECOND = 12
 const BLOCK_CLEAR_TIME = 0.2; const BLOCK_SPAWN_TIME = 0.1; const BLOCK_SHAKE_TIME = 0.2
 
+# TODO: BLOCK_RANDOM should probably be BLOCK_BASIC
 const BLOCK_GAP = 0; const BLOCK_EMPTY  = 1; const BLOCK_RANDOM = 2
 
 const BLOCK_RED  = 10; const BLOCK_GREEN  = 11; const BLOCK_BLUE = 12

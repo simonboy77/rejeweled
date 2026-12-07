@@ -1,14 +1,15 @@
+@tool
 extends Node2D
 
 var layout = Vector2(); var cellDim = Vector2()
 var rect = Rect2()
 
-func arrange(gridLayout, screenSize):
+func arrange(gridLayout, boardRect):
 	layout = gridLayout
 	cellDim = Globals.CELL_DIM
 	
 	var dim = layout * cellDim
-	var pos = (screenSize - dim) / 2
+	var pos = boardRect.get_center() - (dim / 2)
 	rect = Rect2(pos, dim)
 
 func coor_from_index(index):

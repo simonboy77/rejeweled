@@ -10,7 +10,13 @@ var starOneScoreThreshold = 0
 var starTwoScoreThreshold = 0
 var starThreeScoreThreshold = 0
 
-func _init(columns:int, rows:int, blockList:PackedByteArray):
+func _init(columns:int = 0, rows:int = 0, blockList:PackedByteArray = []):
 	dim.x = columns
 	dim.y = rows
 	blocks = blockList
+
+func generate(columns: int, rows:int, blockType:int):
+	dim.x = columns
+	dim.y = rows
+	blocks.resize(columns * rows)
+	blocks.fill(blockType)

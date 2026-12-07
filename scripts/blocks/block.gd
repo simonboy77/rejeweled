@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 
 signal cleared()
@@ -14,6 +15,17 @@ var postClearType = Globals.BLOCK_EMPTY
 var spawning = false; var spawnTime = 0.0
 var shaking = false; var shakeTime = 0.0
 var spinning = false
+
+func _ready():
+	sprite = $Sprite
+	set_type(Globals.BLOCK_EMPTY)
+
+func _physics_process(delta):
+	progress_move(delta)
+	progress_clear(delta)
+	progress_spawn(delta)
+	progress_shake(delta)
+	progress_spin(delta)
 
 func is_moving():
 	return moving
@@ -53,16 +65,7 @@ func set_type(newType):
 	sprite.set_texture(Globals.block_texture_from_type(type))
 
 func get_score():
-	if Globals.block_can_combo(type):
-		return 1
-	
-	return 0
-
-func set_grid_position(gridIndex):
-	set_global_position(Grid.screen_pos_from_index(gridIndex))
-	#set_pivot_offset(Grid.get_cell_dim() / 2.0)
-	# refreshLabel.set_pivot_offset(refreshLabel.get_rect().size / 2)
-	sprite.position = Grid.get_cell_dim() / 2.0
+	return 1 if Globals.block_can_combo(type) else 0
 
 func random_type(allowSpecials := true, allowedBasics := []):
 	var newType = Globals.BLOCK_EMPTY
@@ -119,24 +122,13 @@ func stop_spin():
 	sprite.set_rotation(0)
 	spinning = false
 
-func _ready():
-	sprite = $Sprite
-	set_type(Globals.BLOCK_EMPTY)
-
-func _physics_process(delta):
-	progress_move(delta)
-	progress_clear(delta)
-	progress_spawn(delta)
-	progress_shake(delta)
-	progress_spin(delta)
-
 func progress_move(delta):
 	if moving:
-		position = position.move_toward(moveTargets[0], moveSpeed * delta)
-		if position == moveTargets[0]:
+		set_global_position(get_global_position().move_toward(moveTargets[0], moveSpeed * delta))
+		if get_global_position() == moveTargets[0]:
 			moveTargets.remove_at(0)
 			if moveTargets.size() == 0:
-				z_index = moveTargetZ
+				set_z_index(moveTargetZ)
 				moving = false; moved.emit()
 
 func progress_clear(delta):

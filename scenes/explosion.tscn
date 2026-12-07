@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://bl47fppofem8e"]
+[gd_scene format=3 uid="uid://bl47fppofem8e"]
 
 [ext_resource type="Texture2D" uid="uid://c66lp07ukq0wk" path="res://sprites/anim/explosion/frame_0.png" id="1_01b0t"]
 [ext_resource type="Texture2D" uid="uid://cmnmkma4fl5v5" path="res://sprites/anim/explosion/frame_1.png" id="2_6jilh"]
@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dyj2j80g2lpgg" path="res://sprites/anim/explosion/frame_5.png" id="6_cmyea"]
 [ext_resource type="Texture2D" uid="uid://bcudja3q26nbi" path="res://sprites/anim/explosion/frame_7.png" id="8_noj8g"]
 [ext_resource type="Texture2D" uid="uid://bvk3jo443sw2r" path="res://sprites/anim/explosion/frame_8.png" id="9_75woq"]
-[ext_resource type="Script" path="res://scripts/explosion.gd" id="9_oy1re"]
+[ext_resource type="Script" uid="uid://qn04xvs8by2d" path="res://scripts/blocks/explosion.gd" id="9_oy1re"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_pa5l5"]
 animations = [{

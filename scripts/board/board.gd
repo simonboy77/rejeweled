@@ -1,11 +1,19 @@
-extends Node2D
+@tool
+extends Control
 
 signal score_changed(oldScore, newScore)
 signal move_count_changed(oldMoveCount, newMoveCount)
 signal refreshing_board()
 
+const Z_BLOCK     = 1
+const Z_SAW       = 10
+const Z_EXPLOSION = 20
+
 var score = 0
 var moveCount = 0
+
+var Grid = preload("res://scripts/board/board_grid.gd").new()
+var Logic = preload("res://scripts/board/board_logic.gd").new()
 
 var blockScene = preload("res://scenes/block.tscn")
 var blocks = []; var selectedBlock = -1; var blockSpeed = 0
@@ -23,6 +31,8 @@ var blocksByPathLength = [] # contains blockIndexes sorted from longest path to 
 
 # TODO: add fillableBlocks array that contains the indexes of every block that isnt a gap
 
+var testLevel = Level.new()
+
 var touchPos = 0
 var checkBoard = false
 
@@ -37,12 +47,24 @@ func reset():
 		remove_child(n)
 		n.queue_free()
 
-func _init():
+func _ready():
+	Logic.assign_grid_instance(Grid)
 	reset()
+	
+	if Engine.is_editor_hint(): # NOTE: generate test level
+		testLevel.generate(6, 6, Globals.BLOCK_EMPTY)
 
-func load_level(level, screenSize, atZ):
+func _draw():
+	if Engine.is_editor_hint(): # NOTE: draw test level
+		load_level_object(testLevel)
+
+func load_level():
+	print(GameState.level)
+	load_level_object(GameState.level)
+
+func load_level_object(level):
 	reset()
-	Grid.arrange(level.dim, screenSize)
+	Grid.arrange(level.dim, get_global_rect())
 	
 	blockSpeed = Grid.get_cell_dim().x * Globals.BLOCK_TILES_PER_SECOND
 	sawSpeed = Grid.get_cell_dim().x * Globals.SAW_TILES_PER_SECOND
@@ -53,15 +75,15 @@ func load_level(level, screenSize, atZ):
 			var tile = Sprite2D.new();
 			add_child(tile);
 			
-			var tilePos = Grid.screen_pos_from_index(gridIndex) + (Grid.get_cell_dim() / 2)
-			tile.set_global_position(tilePos); tile.set_centered(true)
-			tile.set_z_index(atZ); tile.set_texture(Globals.backTileTexture)
+			var gridPos = Grid.center_screen_pos_from_index(gridIndex)
+			tile.set_global_position(gridPos); tile.set_centered(true)
+			tile.set_texture(Globals.backTileTexture)
 			
 			var block = blockScene.instantiate()
-			blocks.append(block); block.set_visible(false)
+			block.set_visible(false);
 			
-			add_child(block)
-			block.set_grid_position(gridIndex)
+			blocks.append(block); add_child(block)
+			block.set_global_position(gridPos)
 			
 			block.cleared.connect(_on_block_cleared)
 			block.moved.connect(_on_block_moved)
@@ -71,7 +93,7 @@ func load_level(level, screenSize, atZ):
 			else:
 				block.set_type(blockType)
 			
-			block.z_index = atZ + 1
+			block.set_z_index(Z_BLOCK)
 			block.set_visible(true)
 		else:
 			var block = blockScene.instantiate()
@@ -156,8 +178,8 @@ func soft_clear():
 func shuffle():
 	blocks.shuffle()
 	for blockIndex in blocks.size():
-		var blockPosition = Grid.screen_pos_from_index(blockIndex)
-		blocks[blockIndex].start_move(blockPosition, blocks[blockIndex].z_index, blockSpeed)
+		var blockPosition = Grid.center_screen_pos_from_index(blockIndex)
+		blocks[blockIndex].start_move(blockPosition, blocks[blockIndex].get_z_index(), blockSpeed)
 
 func fill_random():
 	clear()
@@ -188,35 +210,14 @@ func fill_smart():
 	
 	checkBoard = true
 
-func fill_debug():
-	clear()
-	
-	var blockIndex = 0
-	
-	# row 1
-	blocks[blockIndex].set_type(Globals.BLOCK_RED); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_BLUE); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_GREEN); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_RED); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_GAP); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_PINK); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_PINK); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_GAP); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_PINK); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_RED); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_RED); blockIndex += 1
-	blocks[blockIndex].set_type(Globals.BLOCK_ORANGE); blockIndex += 1
-	
-	checkBoard = true
-
 func spawn_block(blockIndex):
-	var abovePos = Grid.screen_pos_from_index(Grid.get_above_index(blockIndex))
-	var goalPos = Grid.screen_pos_from_index(blockIndex)
+	var abovePos = Grid.center_screen_pos_from_index(Grid.get_above_index(blockIndex))
+	var goalPos = Grid.center_screen_pos_from_index(blockIndex)
 	
 	var block = blocks[blockIndex]
 	block.set_global_position(abovePos)
 	block.random_type()
-	block.start_move(goalPos, block.z_index, blockSpeed)
+	block.start_move(goalPos, block.get_z_index(), blockSpeed)
 
 func path_block(blockIndex):
 	var pathLength = blockPaths[blockIndex].size()
@@ -402,7 +403,7 @@ func process_board():
 
 func find_combo_at_index(blockIndex, comboBlocks := []):
 	var blocksOverview = get_blocks_overview()
-	return BoardLogic.find_combo_at_index_in_overview(blockIndex, blocksOverview, comboBlocks)
+	return Logic.find_combo_at_index_in_overview(blockIndex, blocksOverview, comboBlocks)
 
 func swap_overview_blocks(blocksOverview, blockIndex, swapIndex):
 	var blockType = blocksOverview[blockIndex]
@@ -410,11 +411,11 @@ func swap_overview_blocks(blocksOverview, blockIndex, swapIndex):
 	blocksOverview[swapIndex]  = blockType
 
 func stop_check_for_combos():
-	BoardLogic.stop_check_for_combos()
+	Logic.stop_check_for_combos()
 
 func restart_check_for_combos():
 	var blocksOverview = get_blocks_overview()
-	BoardLogic.restart_check_for_combos(blocksOverview)
+	Logic.restart_check_for_combos(blocksOverview)
 
 func start_check_for_combos():
 	restart_check_for_combos()
@@ -425,7 +426,7 @@ func move_block(blockIndex, direction):
 		var nextBlock = blocks[nextIndex]
 		if !nextBlock.is_gap():
 			var block = blocks[blockIndex]
-			block.start_move(nextBlock.position, block.z_index, blockSpeed)
+			block.start_move(nextBlock.get_global_position(), block.get_z_index(), blockSpeed)
 
 func move_bomb(blockIndex, direction):
 	var targetIndex = Grid.get_next_index(blockIndex, direction)
@@ -435,25 +436,25 @@ func move_bomb(blockIndex, direction):
 	move_block(blockIndex, direction)
 
 func swap_blocks(aIndex, bIndex):
-	var aPos = Grid.screen_pos_from_index(aIndex)
-	var aZ   = blocks[aIndex].z_index
+	var aPos = Grid.center_screen_pos_from_index(aIndex)
+	var aZ   = blocks[aIndex].get_z_index()
 	
-	var bPos = Grid.screen_pos_from_index(bIndex)
-	var bZ   = blocks[bIndex].z_index
+	var bPos = Grid.center_screen_pos_from_index(bIndex)
+	var bZ   = blocks[bIndex].get_z_index()
 
 	if !blocks[aIndex].is_empty():
 		blocks[aIndex].start_move(bPos, bZ, blockSpeed)
-		blocks[aIndex].z_index += 2
+		blocks[aIndex].set_z_index(aZ + 2)
 	else:
-		blocks[aIndex].position = bPos
-		blocks[aIndex].z_index =  bZ
+		blocks[aIndex].set_global_position(bPos)
+		blocks[aIndex].set_z_index(bZ)
 	
 	if !blocks[bIndex].is_empty():
 		blocks[bIndex].start_move(aPos, aZ,blockSpeed)
-		blocks[bIndex].z_index += 1
+		blocks[bIndex].set_z_index(bZ + 1)
 	else:
-		blocks[bIndex].position = aPos
-		blocks[bIndex].z_index =  aZ
+		blocks[bIndex].set_global_position(aPos)
+		blocks[bIndex].set_z_index(aZ)
 	
 	var aBlock = blocks[aIndex]
 	blocks[aIndex] = blocks[bIndex]
@@ -462,13 +463,14 @@ func swap_blocks(aIndex, bIndex):
 func spawn_saw(gridIndex, direction):
 	if direction != Globals.DIR_NONE:
 		var saw = sawScene.instantiate()
+		saw.assign_grid_instance(Grid)
 		add_child(saw); sawCount += 1
 		
 		saw.hit_block.connect(_on_saw_hit_block)
 		saw.stopped.connect(_on_saw_stopped)
 		
-		saw.set_grid_position(gridIndex)
-		saw.set_z_index(100)
+		saw.set_global_position(Grid.center_screen_pos_from_index(gridIndex))
+		saw.set_z_index(Z_SAW)
 		saw.launch(direction, sawSpeed)
 		
 		return true
@@ -492,12 +494,13 @@ func destroy_area(gridCoor, width, height):
 						block.start_clear()
 
 func explode_bomb(gridIndex, width := 3, height := 3):
+	print("here")
 	var bomb = blocks[gridIndex]; bomb.clear()
 	
 	if  bomb.moved.is_connected(_on_bomb_moved):  bomb.moved.disconnect(_on_bomb_moved)
 	if !bomb.moved.is_connected(_on_block_moved): bomb.moved.connect(_on_block_moved)
 	
-	var explosionCoor = Grid.coor_from_screen_pos(bomb.get_position())
+	var explosionCoor = Grid.coor_from_screen_pos(bomb.get_global_position())
 	destroy_area(explosionCoor, width, height)
 	
 	var explosionCenter = Grid.center_screen_pos_from_coor(explosionCoor)
@@ -506,7 +509,7 @@ func explode_bomb(gridIndex, width := 3, height := 3):
 	add_child(explosionAnim)
 	
 	explosionAnim.scale = Vector2(width / 3.0, height / 3.0)
-	explosionAnim.z_index = 1000; explosionAnim.position = explosionCenter
+	explosionAnim.set_z_index(Z_EXPLOSION); explosionAnim.set_global_position(explosionCenter)
 	explosionAnim.play()
 
 func add_star_target(starTargets, blockIndex, sec):
@@ -554,7 +557,6 @@ func activate_star(gridIndex, targetType, starTargets := []):
 		blocks[blockIndex].start_clear(clearType)
 	
 	star.start_clear(clearType); starCount -= 1
-	print("done")
 
 func activate_star_from_index(gridIndex, targetIndex):
 	var targetType = blocks[targetIndex].get_type()
@@ -602,19 +604,19 @@ func try_block_move(blockIndex, direction):
 		var blocksOverview = get_blocks_overview()
 		swap_overview_blocks(blocksOverview, blockIndex, swapIndex)
 		
-		var comboAfterSwap = BoardLogic.find_combo_at_index_in_overview(blockIndex, blocksOverview)
+		var comboAfterSwap = Logic.find_combo_at_index_in_overview(blockIndex, blocksOverview)
 		if !comboAfterSwap:
-			comboAfterSwap = BoardLogic.find_combo_at_index_in_overview(swapIndex, blocksOverview)
+			comboAfterSwap = Logic.find_combo_at_index_in_overview(swapIndex, blocksOverview)
 		
 		if comboAfterSwap:
 			swap_blocks(blockIndex, swapIndex)
 			increase_move_count(1)
 		else: # fake move attempt
-			var block = blocks[blockIndex]; var blockPos = block.position
-			var swapBlock = blocks[swapIndex]; var swapBlockPos = swapBlock.position
+			var block = blocks[blockIndex]; var blockPos = block.get_global_position()
+			var swapBlock = blocks[swapIndex]; var swapBlockPos = swapBlock.get_global_position()
 			
-			block.start_moves([swapBlockPos, blockPos], block.z_index, blockSpeed)
-			swapBlock.start_moves([blockPos, swapBlockPos], swapBlock.z_index, blockSpeed)
+			block.start_moves([swapBlockPos, blockPos], block.get_z_index(), blockSpeed)
+			swapBlock.start_moves([blockPos, swapBlockPos], swapBlock.get_z_index(), blockSpeed)
 		
 		blocksSettled[blockIndex] = false; blocksSettled[swapIndex] = false
 
@@ -627,7 +629,7 @@ func deselect_block():
 func is_block_selected():
 	return ((selectedBlock > -1) && (selectedBlock < blocks.size()))
 
-func handle_input(event):
+func _input(event):
 	if event is InputEventMouseButton:
 		if event.is_pressed():
 			if Grid.contains_pos(event.position):
@@ -648,9 +650,9 @@ func handle_input(event):
 		touchPos = event.position
 
 func board_paused():
-	return (sawCount > 0) || (starCount > 0)
+	return (sawCount > 0) || (starCount > 0) || Engine.is_editor_hint()
 
-func _process(delta):
+func _process(_delta):
 	if !board_paused():
 		if is_block_selected():
 			var centerPos = Grid.center_screen_pos_from_index(selectedBlock)
@@ -668,9 +670,9 @@ func _process(delta):
 		if checkBoard:
 			process_board()
 			checkBoard = false
-		elif BoardLogic.should_refresh() && are_blocks_settled():
+		elif Logic.should_refresh() && are_blocks_settled():
 			refreshing_board.emit(); soft_clear()
-			BoardLogic.refresh_executed()
+			Logic.refresh_executed()
 
 func _on_block_cleared():
 	#print("cleared block!")
