@@ -1,11 +1,7 @@
 @tool
 extends Control
 
-#TODO: do we need gBlockSettled? couldnt we just use the block.is_settled function?
-#TODO: calc_block_settled seems sketchy anyway. why do we start looking from the longest path again?
-#TODO: if a column of blocks are falling, some space appears during the fall. can we prevent this pls?
-
-var Grid = preload("res://scripts/board/board_grid.gd").new()
+var Grid  = preload("res://scripts/board/board_grid.gd").new()
 var Logic = preload("res://scripts/board/board_logic.gd").new()
 
 signal score_changed(oldScore, newScore)
@@ -22,7 +18,6 @@ var explosionScene = preload("res://scenes/explosion.tscn")
 
 # TODO: add fillableBlocks array that contains the indexes of every block that isnt a gap
 var gBlocks:Array[Node]        = [];
-var gBlocksSettled:Array[bool] = [] # bool for each block that says whether it can still move on its own
 
 var gSelectedBlock:int = -1;
 var gSawCount:  int   = 0; var gStarCount:int   = 0
@@ -42,7 +37,10 @@ func reset():
 	set_move_count(0)
 	
 	gBlocks.clear()
-	gSawCount = 0
+	gBlockPaths.clear(); gBlocksByPathLength.clear()
+	
+	gSelectedBlock = -1
+	gSawCount = 0; gStarCount = 0
 	
 	for n in get_children():
 		remove_child(n)
@@ -102,10 +100,6 @@ func load_level_object(level):
 			block.set_type(blockType)
 			gBlocks.append(block)
 	
-	gBlocksSettled.clear()
-	for block in gBlocks:
-		gBlocksSettled.push_back(block.is_settled())
-	
 	calc_block_paths()
 	calc_sorted_path_lengths()
 	gCheckBoard = true
@@ -130,9 +124,9 @@ func increase_move_count(increase):
 
 func get_blocks_overview():
 	var blocksOverview = []
-	for blockIndex in gBlocks.size():
-		if gBlocksSettled[blockIndex]:
-			blocksOverview.append(gBlocks[blockIndex].get_type())
+	for block in gBlocks:
+		if block.is_settled():
+			blocksOverview.append(block.get_type())
 		else:
 			blocksOverview.append(Globals.BLOCK_EMPTY)
 
@@ -160,8 +154,8 @@ func is_full():
 	return true
 
 func are_blocks_settled():
-	for settled in gBlocksSettled:
-		if !settled: return false
+	for block in gBlocks:
+		if !block.is_settled(): return false
 	
 	return true
 
@@ -221,10 +215,11 @@ func path_block(blockIndex):
 		if Grid.has_below_index(blockIndex):
 			var belowIndex = Grid.get_below_index(blockIndex)
 			var belowPathLength = gBlockPaths[belowIndex].size()
+			
 			if gBlocks[belowIndex].is_empty() && (belowPathLength >= pathLength):
 				swap_blocks(blockIndex, belowIndex)
 				return
-				
+		
 		var hasLeft  = Grid.has_left_index(blockIndex)
 		var hasRight = Grid.has_right_index(blockIndex)
 		
@@ -278,28 +273,6 @@ func fill_empty_slots():
 				spawn_block(blockIndex)
 			else:
 				path_block(Grid.get_next_index(blockIndex, direction))
-
-func calc_blocks_settled():
-	# sets the global blocksSettled array to the correct values
-	var blocksChecked = []
-	blocksChecked.resize(gBlocks.size()); blocksChecked.fill(false)
-	
-	for blockIndex in gBlocksByPathLength:
-		if !blocksChecked[blockIndex]:
-			var settled = gBlocks[blockIndex].is_settled()
-			gBlocksSettled[blockIndex] = settled
-			blocksChecked[blockIndex] = true
-			
-			var path = gBlockPaths[blockIndex]; var nextIndex = blockIndex
-			for stepIndex in (path.size() - 1): # last step is to the top
-				nextIndex = Grid.get_next_index(nextIndex, path[stepIndex])
-				
-				if !blocksChecked[nextIndex]:
-					settled = (settled && gBlocks[nextIndex].is_settled())
-					gBlocksSettled[nextIndex] = settled
-					blocksChecked[nextIndex] = true
-				else:
-					break
 
 func calc_block_paths():
 	# TODO: this has be optimizable
@@ -369,8 +342,8 @@ func get_all_combos():
 	return comboList
 
 func process_combo(comboBlocks):
-	increase_score(comboBlocks.size())
-	print("increase score by %d" % comboBlocks.size())
+	var score = comboBlocks.size() + (comboBlocks.size() - 3)
+	increase_score(score)
 	
 	if comboBlocks.size() == 4:
 		gBlocks[comboBlocks.pop_at(0)].start_clear(Globals.BLOCK_SAW)
@@ -383,17 +356,15 @@ func process_combo(comboBlocks):
 		gBlocks[comboBlocks[comboIndex]].start_clear()
 
 func process_board():
-	calc_blocks_settled()
-	
-	# Clear all combo's
-	var comboList = get_all_combos()
-	for comboBlocks in comboList:
-		process_combo(comboBlocks)
-	
 	if !is_full():
 		fill_empty_slots()
-	elif are_blocks_settled() && (comboList.size() == 0):
-		restart_check_for_combos()
+	else:
+		var comboList = get_all_combos()
+		for comboBlocks in comboList: # clear all combo's
+			process_combo(comboBlocks)
+		
+		if are_blocks_settled() && comboList.size():
+			restart_check_for_combos()
 
 func find_combo_at_index(blockIndex, comboBlocks := []):
 	var blocksOverview = get_blocks_overview()
@@ -444,7 +415,7 @@ func swap_blocks(aIndex, bIndex):
 		gBlocks[aIndex].set_z_index(bZ)
 	
 	if !gBlocks[bIndex].is_empty():
-		gBlocks[bIndex].start_move(aPos, aZ,gBlockSpeed)
+		gBlocks[bIndex].start_move(aPos, aZ, gBlockSpeed)
 		gBlocks[bIndex].set_z_index(bZ + 1)
 	else:
 		gBlocks[bIndex].set_global_position(aPos)
@@ -481,7 +452,9 @@ func destroy_area(gridCoor, width, height):
 				var block = gBlocks[blockIndex]
 				
 				if block.can_swap() && !block.is_clearing():
-					if block.is_special():
+					if block.get_type() == Globals.BLOCK_STAR:
+						activate_star(blockIndex, Globals.BLOCK_BOMB)
+					elif block.is_special():
 						use_special_block(blockIndex, Grid.dir_to_coor(gridCoor, blockCoor))
 					else:
 						increase_score(block.get_score())
@@ -531,7 +504,7 @@ func activate_star(gridIndex, targetType, starTargets := []):
 	elif Globals.block_is_special(targetType) || Globals.block_is_rainbow(targetType):
 		var targets = []
 		for blockIndex in gBlocks.size():
-			if gBlocks[blockIndex].can_combo():
+			if gBlocks[blockIndex].is_settled && gBlocks[blockIndex].can_combo():
 				targets.push_back(blockIndex)
 		
 		var targetCount = ceil(targets.size() * Globals.STAR_TRANSFORM_RATE)
@@ -584,7 +557,7 @@ func can_manually_swap(aIndex, bIndex):
 	var aValidType = Globals.block_can_swap(aBlock.get_type())
 	var bValidType = Globals.block_can_swap(bBlock.get_type())
 	
-	var settled = (gBlocksSettled[aIndex] && gBlocksSettled[bIndex])
+	var settled = (gBlocks[aIndex].is_settled() && gBlocks[bIndex].is_settled())
 	return (aValidType && bValidType && settled)
 
 func try_block_move(blockIndex, direction):
@@ -605,15 +578,13 @@ func try_block_move(blockIndex, direction):
 		
 		if comboAfterSwap:
 			swap_blocks(blockIndex, swapIndex)
-			increase_move_count(1)
+			increase_move_count(1) # TODO: should combo-less moves also use up a move? as a punishment?
 		else: # fake move attempt
 			var block = gBlocks[blockIndex]; var blockPos = block.get_global_position()
 			var swapBlock = gBlocks[swapIndex]; var swapBlockPos = swapBlock.get_global_position()
 			
 			block.start_moves([swapBlockPos, blockPos], block.get_z_index(), gBlockSpeed)
 			swapBlock.start_moves([blockPos, swapBlockPos], swapBlock.get_z_index(), gBlockSpeed)
-		
-		gBlocksSettled[blockIndex] = false; gBlocksSettled[swapIndex] = false
 
 func select_block(blockIndex):
 	gSelectedBlock = blockIndex
@@ -624,55 +595,66 @@ func deselect_block():
 func is_block_selected():
 	return ((gSelectedBlock > -1) && (gSelectedBlock < gBlocks.size()))
 
-func _input(event):
-	if event is InputEventMouseButton:
-		if event.is_pressed():
-			if Grid.contains_pos(event.position):
-				var gridIndex = Grid.index_from_screen_pos(event.position)
-				if !gBlocks[gridIndex].is_empty():
-					select_block(gridIndex)
-		elif is_block_selected():
-			if gBlocks[gSelectedBlock].is_special():
-				use_special_block(gSelectedBlock, Globals.DIR_NONE)
-				increase_move_count(1)
-			elif gBlocks[gSelectedBlock].can_swap():
-				gBlocks[gSelectedBlock].start_shake()
-			
-			deselect_block()
+func any_specials_running():
+	return ((gSawCount > 0) || (gStarCount > 0))
 
-	if is_block_selected():
-		gTouchPos = event.position
+func _input(event):
+	if !any_specials_running():
+		if event is InputEventMouseButton:
+			if event.is_pressed():
+				if Grid.contains_pos(event.position):
+					var gridIndex = Grid.index_from_screen_pos(event.position)
+					if !gBlocks[gridIndex].is_empty():
+						select_block(gridIndex)
+			elif is_block_selected():
+				if gBlocks[gSelectedBlock].is_special():
+					use_special_block(gSelectedBlock, Globals.DIR_NONE)
+					increase_move_count(1)
+				elif gBlocks[gSelectedBlock].can_swap():
+					gBlocks[gSelectedBlock].start_shake()
+				
+				deselect_block()
+
+		if is_block_selected():
+			gTouchPos = event.position
 
 func board_paused():
-	return (gSawCount > 0) || (gStarCount > 0) || Engine.is_editor_hint()
+	return Engine.is_editor_hint()
 
-func _process(_delta):
+func _process(delta: float) -> void:
 	if !board_paused():
-		if is_block_selected():
-			var centerPos = Grid.center_screen_pos_from_index(gSelectedBlock)
-			var posDiff = gTouchPos - centerPos
-			
-			if posDiff.x < (-Grid.get_cell_dim().x * 0.75):
-				try_block_move(gSelectedBlock, Globals.DIR_LEFT); deselect_block()
-			elif posDiff.x > (Grid.get_cell_dim().x * 0.75):
-				try_block_move(gSelectedBlock, Globals.DIR_RIGHT); deselect_block()
-			elif posDiff.y < (-Grid.get_cell_dim().y * 0.75):
-				try_block_move(gSelectedBlock, Globals.DIR_ABOVE); deselect_block()
-			elif posDiff.y > (Grid.get_cell_dim().y * 0.75):
-				try_block_move(gSelectedBlock, Globals.DIR_BELOW); deselect_block()
+		# NOTE: progress blocks (moving, clearing, spinning, etc)
+		var simpleDelta = snappedf(delta, 0.001) # NOTE: this prevents floating point errors from desyncing blocks
+		for block in gBlocks:
+			block.progress(simpleDelta)
 		
-		if gCheckBoard:
-			process_board()
-			gCheckBoard = false
-		elif Logic.should_refresh() && are_blocks_settled():
-			refreshing_board.emit(); shuffle()
-			Logic.refresh_executed()
+		if !any_specials_running():
+			# NOTE: in this code ordering, blocks can be moved while the board isn't settled
+			if is_block_selected():
+				var centerPos = Grid.center_screen_pos_from_index(gSelectedBlock)
+				var posDiff = gTouchPos - centerPos
+				
+				if posDiff.x < (-Grid.get_cell_dim().x * 0.75):
+					try_block_move(gSelectedBlock, Globals.DIR_LEFT); deselect_block()
+				elif posDiff.x > (Grid.get_cell_dim().x * 0.75):
+					try_block_move(gSelectedBlock, Globals.DIR_RIGHT); deselect_block()
+				elif posDiff.y < (-Grid.get_cell_dim().y * 0.75):
+					try_block_move(gSelectedBlock, Globals.DIR_ABOVE); deselect_block()
+				elif posDiff.y > (Grid.get_cell_dim().y * 0.75):
+					try_block_move(gSelectedBlock, Globals.DIR_BELOW); deselect_block()
+			
+			if gCheckBoard:
+				process_board()
+				gCheckBoard = false
+			elif Logic.should_refresh() && are_blocks_settled():
+				refreshing_board.emit(); shuffle()
+				Logic.refresh_executed()
 
 func _on_block_cleared(): gCheckBoard = true
 func _on_block_moved():   gCheckBoard = true
 func _on_block_spawned(): gCheckBoard = true
 
-func _on_saw_hit_block(coor, dir):
+func _on_saw_hit_block(coor, dir) -> void:
 	var blockIndex = Grid.index_from_coor(coor)
 	var block = gBlocks[blockIndex]
 	
@@ -694,11 +676,11 @@ func _on_saw_hit_block(coor, dir):
 			increase_score(gBlocks[blockIndex].get_score())
 			gBlocks[blockIndex].start_clear()
 
-func _on_saw_stopped():
+func _on_saw_stopped() -> void:
 	gSawCount -= 1
 	gCheckBoard = gCheckBoard || (gSawCount == 0)
 
-func _on_bomb_moved(bombIndex, targetIndex):
+func _on_bomb_moved(bombIndex, targetIndex) -> void:
 	if gBlocks[targetIndex].get_type() == Globals.BLOCK_SAW:
 		gBlocks[targetIndex].clear()
 		explode_bomb(bombIndex)

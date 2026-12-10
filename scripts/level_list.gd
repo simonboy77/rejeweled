@@ -102,8 +102,8 @@ var level_10 = Level.new(8, 8, PackedByteArray([
 	random, random, bomb,   star,   saw,    saw,    random, random,
 	random, random, random, star,   random, random, random, random,
 	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, saw,    bomb,   random,
+	random, star,   random, random, random, random, random, random,
+	random, bomb,   random, random, random, saw,    bomb,   random,
 	random, random, random, random, random, random, random, random,
 ]))
 

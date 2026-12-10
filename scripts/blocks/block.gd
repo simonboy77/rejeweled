@@ -21,13 +21,6 @@ func _ready():
 	sprite = $Sprite
 	set_type(Globals.BLOCK_EMPTY)
 
-func _physics_process(delta):
-	progress_move(delta)
-	progress_clear(delta)
-	progress_spawn(delta)
-	progress_shake(delta)
-	progress_spin(delta)
-
 func is_moving():   return moving
 func is_clearing(): return clearing
 func is_spawning(): return spawning
@@ -95,7 +88,7 @@ func stop_spin():
 	spinning = false
 
 func progress_move(delta):
-	if moving:
+	if moving: # TODO: what about move_toward overshoot?
 		set_global_position(get_global_position().move_toward(moveTargets[0], moveSpeed * delta))
 		if get_global_position() == moveTargets[0]:
 			moveTargets.remove_at(0)
@@ -131,3 +124,10 @@ func progress_spin(delta):
 	if spinning:
 		var radian = sprite.get_rotation()
 		sprite.set_rotation(radian + (delta * 10.0))
+
+func progress(delta): #NOTE: should be called by parent
+	progress_move(delta)
+	progress_clear(delta)
+	progress_spawn(delta)
+	progress_shake(delta)
+	progress_spin(delta)

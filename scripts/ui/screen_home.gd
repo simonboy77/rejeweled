@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 func start_level():
-	GameState.level = LevelList.level_7
+	GameState.level = LevelList.level_10
 	%Navigator.switch_to(Globals.Screen.Board)
 
 func quit():
