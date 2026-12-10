@@ -1,5 +1,5 @@
 @tool
-extends Node2D
+extends Node
 
 var Grid = null
 var thread: Thread

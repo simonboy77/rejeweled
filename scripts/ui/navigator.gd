@@ -13,11 +13,12 @@ func _ready() -> void:
 	screenNodes[Globals.Screen.Home   ] = $Screen_Home
 	screenNodes[Globals.Screen.Board  ] = $Screen_Board
 	screenNodes[Globals.Screen.Test   ] = $Screen_Test
-
-	for screenNode in screenNodes:
-		screenNode.hide() # NOTE: start with all screens hidden
 	
-	screenNodes[startScreen].show()
+	for screenIndex in screenNodes.size():
+		if screenIndex == startScreen:
+			screenNodes[screenIndex].show()
+		else:
+			screenNodes[screenIndex].hide()
 
 func get_current_screen_id():    return screenTree[max((screenTree.size() - 1), 0)]
 func get_current_screen_node():  return screenNodes[get_current_screen_id()]
@@ -25,9 +26,6 @@ func get_current_screen_node():  return screenNodes[get_current_screen_id()]
 func get_previous_screen_id():   return screenTree[max((screenTree.size() - 2), 0)]
 func get_previous_screen_node(): return screenNodes[get_previous_screen_id()]
 func has_previous_screen():      return (screenTree.size() > 1)
-
-# TODO: a way pass variables to a screen thats being opened, like:
-# func enter_board(level)
 
 func switch_to(screenId):
 	if screenId != get_current_screen_id():
@@ -53,13 +51,15 @@ func enter_screen(screenId):
 		Globals.Screen.Home:
 			screenNodes[Globals.Screen.Home].show()
 		Globals.Screen.Board:
-			$Screen_Board/Board.load_level()
 			screenNodes[Globals.Screen.Board].show()
+			
+			await get_tree().process_frame # NOTE: let container layout build-up first
+			screenNodes[Globals.Screen.Board].Board.load_level()
 
 func exit_screen(screenId):
 	match screenId:
 		Globals.Screen.Home:
 			screenNodes[Globals.Screen.Home].hide()
 		Globals.Screen.Board:
-			$Screen_Board/Board.reset()
+			screenNodes[Globals.Screen.Board].Board.reset()
 			screenNodes[Globals.Screen.Board].hide();

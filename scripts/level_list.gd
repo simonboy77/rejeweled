@@ -34,11 +34,13 @@ var level_3 = Level.new(5, 7, PackedByteArray([
 	empty, gap,   gap,   gap,   empty,
 ]))
 
-var level_4 = Level.new(4, 4, PackedByteArray([
-	empty, empty, empty, empty,
-	empty, empty, empty, empty,
-	empty, empty, empty, empty,
-	empty, empty, empty, empty,
+var level_4 = Level.new(6, 6, PackedByteArray([
+	random, random, random, random, random, random,
+	random, random, random, random, random, random,
+	random, random, random, random, random, random,
+	random, random, random, random, random, random,
+	random, random, random, random, random, random,
+	random, random, random, random, random, random,
 ]))
 
 var level_5 = Level.new(8, 8, PackedByteArray([

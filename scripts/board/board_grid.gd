@@ -1,5 +1,5 @@
 @tool
-extends Node2D
+extends Node
 
 var layout = Vector2(); var cellDim = Vector2()
 var rect = Rect2()

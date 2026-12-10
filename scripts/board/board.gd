@@ -4,6 +4,7 @@ extends Control
 var Grid  = preload("res://scripts/board/board_grid.gd").new()
 var Logic = preload("res://scripts/board/board_logic.gd").new()
 
+signal board_loaded()
 signal score_changed(oldScore, newScore)
 signal move_count_changed(oldMoveCount, newMoveCount)
 signal refreshing_board()
@@ -19,12 +20,16 @@ var explosionScene = preload("res://scenes/explosion.tscn")
 # TODO: add fillableBlocks array that contains the indexes of every block that isnt a gap
 var gBlocks:Array[Node]        = [];
 
+var gTouchPos:Vector2 = Vector2(0, 0);
 var gSelectedBlock:int = -1;
+
 var gSawCount:  int   = 0; var gStarCount:int   = 0
 var gBlockSpeed:float = 0; var gSawSpeed: float = 0
 
 var gScore:int = 0; var gMoveCount:int  = 0
-var gTouchPos:Vector2 = Vector2(0, 0); var gCheckBoard:bool = false
+
+var gCheckBoard:bool   = false
+var gBoardLoaded: bool = false
 
 # pre-calc beauties
 var gBlockPaths:Array[Array]       = [] # contains the shortest path to the top of the board for each block
@@ -33,6 +38,7 @@ var gBlocksByPathLength:Array[int] = [] # contains blockIndexes sorted from long
 var gTestLevel = Level.new()
 
 func reset():
+	gBoardLoaded = false
 	set_score(0)
 	set_move_count(0)
 	
@@ -103,6 +109,9 @@ func load_level_object(level):
 	calc_block_paths()
 	calc_sorted_path_lengths()
 	gCheckBoard = true
+	gBoardLoaded = true
+	
+	board_loaded.emit()
 
 func set_score(newScore):
 	var oldScore = gScore
@@ -363,7 +372,7 @@ func process_board():
 		for comboBlocks in comboList: # clear all combo's
 			process_combo(comboBlocks)
 		
-		if are_blocks_settled() && comboList.size():
+		if are_blocks_settled() && (comboList.size() == 0):
 			restart_check_for_combos()
 
 func find_combo_at_index(blockIndex, comboBlocks := []):
@@ -394,6 +403,7 @@ func move_block(blockIndex, direction):
 			block.start_move(nextBlock.get_global_position(), block.get_z_index(), gBlockSpeed)
 
 func move_bomb(blockIndex, direction):
+	# TODO: this can cause errors when signal are already connected or not connected yet
 	var targetIndex = Grid.get_next_index(blockIndex, direction)
 	gBlocks[blockIndex].moved.connect(_on_bomb_moved.bind(blockIndex, targetIndex))
 	gBlocks[blockIndex].moved.disconnect(_on_block_moved)
@@ -598,8 +608,11 @@ func is_block_selected():
 func any_specials_running():
 	return ((gSawCount > 0) || (gStarCount > 0))
 
+func board_paused():
+	return (!gBoardLoaded || Engine.is_editor_hint())
+
 func _input(event):
-	if !any_specials_running():
+	if !board_paused() && !any_specials_running():
 		if event is InputEventMouseButton:
 			if event.is_pressed():
 				if Grid.contains_pos(event.position):
@@ -617,9 +630,6 @@ func _input(event):
 
 		if is_block_selected():
 			gTouchPos = event.position
-
-func board_paused():
-	return Engine.is_editor_hint()
 
 func _process(delta: float) -> void:
 	if !board_paused():

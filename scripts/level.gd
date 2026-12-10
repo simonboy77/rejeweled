@@ -3,6 +3,8 @@ class_name Level extends Object
 var dim:Vector2
 var blocks:PackedByteArray = []
 
+#TODO: get_goal_text from level. like "get 100 points" or "get 12 4-combo's"
+
 var highScore = 0
 var attempts = 0
 var starRating = 0
