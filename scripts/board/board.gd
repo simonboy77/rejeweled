@@ -35,7 +35,7 @@ var gBoardLoaded: bool = false
 var gBlockPaths:Array[Array]       = [] # contains the shortest path to the top of the board for each block
 var gBlocksByPathLength:Array[int] = [] # contains blockIndexes sorted from longest path to shortest path
 
-var gTestLevel = Level.new()
+var gTestLevel = Level.new(0, 0, [])
 
 func reset():
 	gBoardLoaded = false
@@ -57,7 +57,8 @@ func _ready():
 	reset()
 	
 	if Engine.is_editor_hint(): # NOTE: generate test level
-		gTestLevel.generate(6, 6, Globals.BLOCK_EMPTY)
+		var packedCell = LevelUtil.pack_entry(Globals.BLOCK_EMPTY, 0, 0)
+		LevelUtil.fill(gTestLevel, 6, 6, packedCell)
 
 func _draw():
 	if Engine.is_editor_hint(): # NOTE: draw test level
@@ -74,7 +75,10 @@ func load_level_object(level):
 	gSawSpeed = Grid.get_cell_dim().x * Globals.SAW_TILES_PER_SECOND
 	
 	for gridIndex in Grid.get_count():
-		var blockType = level.blocks[gridIndex]
+		var blockType  = LevelUtil.get_block_type( level, gridIndex)
+		var blockFlags = LevelUtil.get_block_flags(level, gridIndex)
+		var tileFlags  = LevelUtil.get_tile_flags( level, gridIndex)
+		
 		if !Globals.block_is_gap(blockType):
 			var tile = Sprite2D.new();
 			add_child(tile);

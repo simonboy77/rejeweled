@@ -27,6 +27,7 @@ config/icon="res://images/icon.png"
 [autoload]
 
 Globals="*res://scripts/globals.gd"
+LevelUtil="*uid://crrrg0jovckmt"
 LevelList="*res://scripts/level_list.gd"
 
 [display]

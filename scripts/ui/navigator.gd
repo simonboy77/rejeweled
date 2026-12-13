@@ -1,6 +1,6 @@
 extends Node
 
-const startScreen = Globals.Screen.Home
+const startScreen = Globals.Screen.HOME
 
 var screenNodes: Array[Node] = []
 var screenTree:  Array[Globals.Screen] = [ startScreen ]
@@ -10,9 +10,9 @@ func _ready() -> void:
 	screenNodes.clear()
 	screenNodes.resize(Globals.Screen.size())
 	
-	screenNodes[Globals.Screen.Home   ] = $Screen_Home
-	screenNodes[Globals.Screen.Board  ] = $Screen_Board
-	screenNodes[Globals.Screen.Test   ] = $Screen_Test
+	screenNodes[Globals.Screen.HOME   ] = $Screen_Home
+	screenNodes[Globals.Screen.BOARD  ] = $Screen_Board
+	screenNodes[Globals.Screen.TEST   ] = $Screen_Test
 	
 	for screenIndex in screenNodes.size():
 		if screenIndex == startScreen:
@@ -48,18 +48,18 @@ func back():
 
 func enter_screen(screenId):
 	match screenId:
-		Globals.Screen.Home:
-			screenNodes[Globals.Screen.Home].show()
-		Globals.Screen.Board:
-			screenNodes[Globals.Screen.Board].show()
+		Globals.Screen.HOME:
+			screenNodes[Globals.Screen.HOME].show()
+		Globals.Screen.BOARD:
+			screenNodes[Globals.Screen.BOARD].show()
 			
 			await get_tree().process_frame # NOTE: let container layout build-up first
-			screenNodes[Globals.Screen.Board].Board.load_level()
+			screenNodes[Globals.Screen.BOARD].Board.load_level()
 
 func exit_screen(screenId):
 	match screenId:
-		Globals.Screen.Home:
-			screenNodes[Globals.Screen.Home].hide()
-		Globals.Screen.Board:
-			screenNodes[Globals.Screen.Board].Board.reset()
-			screenNodes[Globals.Screen.Board].hide();
+		Globals.Screen.HOME:
+			screenNodes[Globals.Screen.HOME].hide()
+		Globals.Screen.BOARD:
+			screenNodes[Globals.Screen.BOARD].Board.reset()
+			screenNodes[Globals.Screen.BOARD].hide();

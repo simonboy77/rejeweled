@@ -1,0 +1,30 @@
+# NOTE: this script is a Project Global
+extends Node
+
+#TODO: get_goal_text from level. like "get 100 points" or "get 12 4-combo's"
+
+func get_block_type(level: Level, index: int):
+	var entry = level.cells[index]
+	return (entry & 0xFF)
+
+func get_block_flags(level: Level, index: int):
+	var entry = level.cells[index]
+	return (entry & 0xFF00) >> 8
+
+func get_tile_flags(level: Level, index: int):
+	var entry = level.cells[index]
+	return (entry & 0xFFFF0000) >> 16
+
+func pack_entry(blockType: int, blockFlags: int, tileFlags: int) -> int:
+	var entry = 0
+	entry |= (blockType  & 0x000000FF)
+	entry |= (blockFlags & 0x0000FF00) << 8
+	entry |= (tileFlags  & 0xFFFF0000) << 16
+	
+	return entry
+
+func fill(level: Level, packedCell: int, columns: int = 0, rows: int = 0):
+	if((columns > 0) && (rows > 0)):
+		level.cells.resize(columns * rows)
+	
+	level.cells.fill(packedCell)

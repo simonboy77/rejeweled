@@ -2,8 +2,8 @@
 @tool
 extends Node2D
 
-# TODO: Settings, AdventureSelect, AdventureShop
-enum Screen { Home, Board, Test }
+# TODO: Settings, AdventureSelect, AdventureShop, Roguelike, Credits
+enum Screen { HOME, BOARD, TEST }
 
 const REFRESH_ANIM_TIME = 0.6
 const CELL_DIM = Vector2(170, 170) # IMPORTANT
@@ -12,20 +12,26 @@ const CELL_DIM = Vector2(170, 170) # IMPORTANT
 const BLOCK_TILES_PER_SECOND = 10; const SAW_TILES_PER_SECOND = 12
 const BLOCK_CLEAR_TIME = 0.2; const BLOCK_SPAWN_TIME = 0.1; const BLOCK_SHAKE_TIME = 0.2
 
-# TODO: BLOCK_RANDOM should probably be BLOCK_BASIC
 const BLOCK_GAP = 0; const BLOCK_EMPTY  = 1; const BLOCK_RANDOM = 2
 
-const BLOCK_RED  = 100; const BLOCK_GREEN  = 101; const BLOCK_BLUE = 102
-const BLOCK_PINK = 103; const BLOCK_ORANGE = 104
+const BLOCK_RED  = 10; const BLOCK_GREEN  = 11; const BLOCK_BLUE = 12
+const BLOCK_PINK = 13; const BLOCK_ORANGE = 14
 const basicBlockTypes = [ BLOCK_RED, BLOCK_GREEN, BLOCK_BLUE, BLOCK_PINK, BLOCK_ORANGE ]
 
-const BLOCK_RAINBOW = 200; const BLOCK_SAW = 201; const BLOCK_BOMB = 202; const BLOCK_STAR = 203
-const RAINBOW_CHANCE = 0.01 # out of 1.0
-const STAR_TRANSFORM_RATE = 0.1
+const BLOCK_RAINBOW = 20; const BLOCK_SAW = 21; const BLOCK_BOMB = 22; const BLOCK_STAR = 23
+const RAINBOW_CHANCE = 0.01; const STAR_TRANSFORM_RATE = 0.1
 const STAR_SELECT_TIME = 0.2; const STAR_SELECT_SPEEDUP = 1.2; const STAR_POST_SELECT_TIME = 0.7
 
-const BLOCK_JOURNEY = 300
-const BLOCK_BREAK_1 = 400; const BLOCK_BREAK_2 = 401; const BLOCK_BREAK_3 = 402
+const BLOCK_WALL = 30; const BLOCK_SLOT = 31
+
+# NOTE: decide on good name. blocks can give bonus score or bonus coins
+# NOTE: used in 8-bit unsigned integer
+enum BlockFlag { ENHANCED = 0x01, BOOSTED = 0x02, VOLATILE = 0x04 }
+
+# NOTE: used in 16-bit unsigned integer
+enum TileFlag  { ENHANCED = 0x0001, BOOSTED = 0x0002, DIRTY = 0x0004 }
+
+enum Limit { MOVES, TIME }
 
 const blockTextureRed    = preload("res://sprites/blocks/basic/red.png")
 const blockTextureGreen  = preload("res://sprites/blocks/basic/green.png")

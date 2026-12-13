@@ -1,30 +1,31 @@
 # NOTE: this script is a Project Global
-extends Node2D
+extends Node
 
-const random = Globals.BLOCK_RANDOM
-const empty = Globals.BLOCK_EMPTY
-const rainb = Globals.BLOCK_RAINBOW
-const gap = Globals.BLOCK_GAP
-const saw = Globals.BLOCK_SAW
-const bomb = Globals.BLOCK_BOMB
-const star = Globals.BLOCK_STAR
+var basic = LevelUtil.pack_entry(Globals.BLOCK_RANDOM,  0, 0)
+var empty = LevelUtil.pack_entry(Globals.BLOCK_EMPTY,   0, 0)
+var gap   = LevelUtil.pack_entry(Globals.BLOCK_GAP,     0, 0)
 
-var level_1 = Level.new(4, 4, PackedByteArray([
-	random, random, random, random,
-	random, random, random, random,
-	random, random, random, random,
-	random, random, random, random,
-]))
+var rainb = LevelUtil.pack_entry(Globals.BLOCK_RAINBOW, 0, 0)
+var saw   = LevelUtil.pack_entry(Globals.BLOCK_SAW,     0, 0)
+var bomb  = LevelUtil.pack_entry(Globals.BLOCK_BOMB,    0, 0)
+var star  = LevelUtil.pack_entry(Globals.BLOCK_STAR,    0, 0)
 
-var level_2 = Level.new(4, 5, PackedByteArray([
-	random, random, random, random,
-	random, gap,    gap,    random,
-	random, gap,    gap,    random,
-	random, random, random, random,
-	random, random, random, random
-]))
+var level_1 = Level.new(4, 4, PackedInt32Array([
+	basic, basic, basic, basic,
+	basic, basic, basic, basic,
+	basic, basic, basic, basic,
+	basic, basic, basic, basic,
+]), 100)
 
-var level_3 = Level.new(5, 7, PackedByteArray([
+var level_2 = Level.new(4, 5, PackedInt32Array([
+	basic, basic, basic, basic,
+	basic, gap,   gap,   basic,
+	basic, gap,   gap,   basic,
+	basic, basic, basic, basic,
+	basic, basic, basic, basic
+]), 100)
+
+var level_3 = Level.new(5, 7, PackedInt32Array([
 	empty, empty, empty, empty, gap,
 	empty, gap,   gap,   gap,   empty,
 	empty, empty, empty, empty, empty,
@@ -32,18 +33,18 @@ var level_3 = Level.new(5, 7, PackedByteArray([
 	empty, gap,   empty, gap,   empty,
 	empty, gap,   empty, empty, empty,
 	empty, gap,   gap,   gap,   empty,
-]))
+]), 100)
 
-var level_4 = Level.new(6, 6, PackedByteArray([
-	random, random, random, random, random, random,
-	random, random, random, random, random, random,
-	random, random, random, random, random, random,
-	random, random, random, random, random, random,
-	random, random, random, random, random, random,
-	random, random, random, random, random, random,
-]))
+var level_4 = Level.new(6, 6, PackedInt32Array([
+	basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic,
+]), 100)
 
-var level_5 = Level.new(8, 8, PackedByteArray([
+var level_5 = Level.new(8, 8, PackedInt32Array([
 	gap,   gap,   gap,   gap,   gap,   gap,   gap,   empty,
 	empty, empty, empty, empty, empty, empty, gap,   empty,
 	empty, gap,   gap,   gap,   gap,   empty, gap,   empty,
@@ -52,9 +53,9 @@ var level_5 = Level.new(8, 8, PackedByteArray([
 	empty, gap,   empty, empty, empty, empty, gap,   empty,
 	empty, gap,   gap,   gap,   gap,   gap,   gap,   empty,
 	empty, empty, empty, empty, empty, empty, empty, empty
-]))
+]), 100)
 
-var level_6 = Level.new(8, 8, PackedByteArray([
+var level_6 = Level.new(8, 8, PackedInt32Array([
 	empty, gap,   gap,   gap,   gap,   gap,   gap,   empty,
 	empty, gap,   empty, empty, empty, empty, gap,   empty,
 	empty, empty, empty, empty, empty, empty, empty, empty,
@@ -63,69 +64,69 @@ var level_6 = Level.new(8, 8, PackedByteArray([
 	empty, gap,   empty, gap,   gap,   empty, gap,   empty,
 	empty, gap,   empty, gap,   gap,   empty, gap,   empty,
 	empty, empty, empty, gap,   gap,   empty, empty, empty
-]))
+]), 100)
 
-var level_7 = Level.new(8, 8, PackedByteArray([
-	random, gap,    gap,    gap,    gap,    gap,    gap,    random,
-	random, gap,    random, random, random, random, gap,    random,
-	random, random, random, random, random, random, random, random,
-	random, gap,    random, random, random, random, gap,    random,
-	random, gap,    random, random, random, random, gap,    random,
-	random, gap,    random, gap,    gap,   random,  gap,    random,
-	random, gap,    random, gap,    gap,   random,  gap,    random,
-	random, random, random, gap,    gap,   random,  random, random
-]))
+var level_7 = Level.new(8, 8, PackedInt32Array([
+	basic, gap,   gap,   gap,   gap,   gap,   gap,   basic,
+	basic, gap,   basic, basic, basic, basic, gap,   basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, gap,   basic, basic, basic, basic, gap,   basic,
+	basic, gap,   basic, basic, basic, basic, gap,   basic,
+	basic, gap,   basic, gap,   gap,   basic, gap,   basic,
+	basic, gap,   basic, gap,   gap,   basic, gap,   basic,
+	basic, basic, basic, gap,   gap,   basic, basic, basic
+]), 100)
 
-var level_8 = Level.new(8, 8, PackedByteArray([
-	saw,    random, random, random, random, random, random, saw,
-	saw,    saw,    random, random, random, random, saw,    random,
-	random, random, saw,    random, random, saw,    random, random,
-	random, random, random, saw,    saw,    random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, random, random, saw   , random, saw,    random, random,
-	random, random, saw,    random, random, random, saw,    random,
-	saw,    random, random, random, random, random, random, saw,
-]))
+var level_8 = Level.new(8, 8, PackedInt32Array([
+	saw,   basic, basic, basic, basic, basic, basic, saw,
+	saw,   saw,   basic, basic, basic, basic, saw,   basic,
+	basic, basic, saw,   basic, basic, saw,   basic, basic,
+	basic, basic, basic, saw,   saw,   basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, saw,   basic, saw,   basic, basic,
+	basic, basic, saw,   basic, basic, basic, saw,   basic,
+	saw,   basic, basic, basic, basic, basic, basic, saw,
+]), 100)
 
-var level_9 = Level.new(8, 8, PackedByteArray([
-	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random, random,
-]))
+var level_9 = Level.new(8, 8, PackedInt32Array([
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+]), 100)
 
-var level_10 = Level.new(8, 8, PackedByteArray([
-	random, random, random, random, random, random, random, random,
-	random, random, bomb,   rainb,  random, random, random, random,
-	random, random, bomb,   star,   saw,    saw,    random, random,
-	random, random, random, star,   random, random, random, random,
-	random, random, random, random, random, random, random, random,
-	random, star,   random, random, random, random, random, random,
-	random, bomb,   random, random, random, saw,    bomb,   random,
-	random, random, random, random, random, random, random, random,
-]))
+var level_10 = Level.new(8, 8, PackedInt32Array([
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, bomb,  rainb, basic, basic, basic, basic,
+	basic, basic, bomb,  star,  saw,   saw,   basic, basic,
+	basic, basic, basic, star,  basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic, basic,
+	basic, star,  basic, basic, basic, basic, basic, basic,
+	basic, bomb,  basic, basic, basic, saw,   bomb,  basic,
+	basic, basic, basic, basic, basic, basic, basic, saw,
+]), 100)
 
-var level_11 = Level.new(2, 3, PackedByteArray([
-	random, random,
-	random, random,
-	random, random,
-]))
+var level_11 = Level.new(2, 3, PackedInt32Array([
+	basic, basic,
+	basic, basic,
+	basic, basic,
+]), 100)
 
-var level_12 = Level.new(7, 7, PackedByteArray([
-	random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random,
-	random, random, saw,    saw,    saw,    random, random,
-	random, random, saw,    bomb,   saw,    random, random,
-	random, random, saw,    saw,    saw,    random, random,
-	random, random, random, random, random, random, random,
-	random, random, random, random, random, random, random,
-]))
+var level_12 = Level.new(7, 7, PackedInt32Array([
+	basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, saw,   saw,   saw,   basic, basic,
+	basic, basic, saw,   bomb,  saw,   basic, basic,
+	basic, basic, saw,   saw,   saw,   basic, basic,
+	basic, basic, basic, basic, basic, basic, basic,
+	basic, basic, basic, basic, basic, basic, basic,
+]), 100)
 
-var level_13 = Level.new(1, 8, PackedByteArray([
+var level_13 = Level.new(1, 8, PackedInt32Array([
 	empty,
 	empty,
 	empty,
@@ -134,4 +135,4 @@ var level_13 = Level.new(1, 8, PackedByteArray([
 	empty,
 	empty,
 	empty,
-]))
+]), 100)
