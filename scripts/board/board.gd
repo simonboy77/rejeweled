@@ -58,7 +58,7 @@ func _ready():
 	
 	if Engine.is_editor_hint(): # NOTE: generate test level
 		var packedCell = LevelUtil.pack_entry(Globals.BLOCK_EMPTY, 0, 0)
-		LevelUtil.fill(gTestLevel, 6, 6, packedCell)
+		LevelUtil.fill(gTestLevel, packedCell, 6, 6)
 
 func _draw():
 	if Engine.is_editor_hint(): # NOTE: draw test level

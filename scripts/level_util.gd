@@ -1,4 +1,5 @@
 # NOTE: this script is a Project Global
+@tool
 extends Node
 
 #TODO: get_goal_text from level. like "get 100 points" or "get 12 4-combo's"
@@ -25,6 +26,8 @@ func pack_entry(blockType: int, blockFlags: int, tileFlags: int) -> int:
 
 func fill(level: Level, packedCell: int, columns: int = 0, rows: int = 0):
 	if((columns > 0) && (rows > 0)):
+		level.dim.x = columns
+		level.dim.y = rows
 		level.cells.resize(columns * rows)
 	
 	level.cells.fill(packedCell)

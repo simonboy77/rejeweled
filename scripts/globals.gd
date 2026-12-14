@@ -1,6 +1,6 @@
 # NOTE: this script is a Project Global
 @tool
-extends Node2D
+extends Node
 
 # TODO: Settings, AdventureSelect, AdventureShop, Roguelike, Credits
 enum Screen { HOME, BOARD, TEST }

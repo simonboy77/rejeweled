@@ -12,7 +12,7 @@
 script = ExtResource("1_fcdgp")
 
 [node name="BackgroundCanvas" type="CanvasLayer" parent="." unique_id=95701497]
-layer = -1
+layer = -10
 
 [node name="Background" type="ColorRect" parent="BackgroundCanvas" unique_id=918789298]
 anchors_preset = 15
@@ -38,7 +38,6 @@ theme_override_constants/margin_bottom = 80
 script = ExtResource("3_lbhrr")
 
 [node name="Screen_Home" type="Control" parent="Navigator" unique_id=1035378093]
-visible = false
 propagate_maximum_size = true
 layout_mode = 2
 script = ExtResource("4_u5sy4")
@@ -59,6 +58,7 @@ size_flags_vertical = 3
 layout_mode = 2
 size_flags_vertical = 1
 size_flags_stretch_ratio = 10.0
+theme_override_constants/outline_size = 20
 theme_override_font_sizes/font_size = 300
 text = "Rejeweled"
 horizontal_alignment = 1
@@ -418,6 +418,7 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="Screen_Board" type="Control" parent="Navigator" unique_id=796269454]
+visible = false
 propagate_maximum_size = true
 layout_mode = 2
 script = ExtResource("5_p57ef")
@@ -519,6 +520,7 @@ metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
+theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 100
 text = "Get 100 points"
 horizontal_alignment = 2
