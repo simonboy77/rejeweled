@@ -4,9 +4,9 @@ extends Node
 var layout = Vector2(); var cellDim = Vector2()
 var rect = Rect2()
 
-func arrange(gridLayout, boardRect):
-	layout = gridLayout
-	cellDim = Globals.CELL_DIM
+func arrange(gridLayout: Vector2i, boardRect: Rect2):
+	layout  = Vector2(gridLayout)
+	cellDim = Vector2(Globals.CELL_DIM)
 	
 	var dim = layout * cellDim
 	var pos = boardRect.get_center() - (dim / 2)

@@ -2,7 +2,9 @@
 @tool
 extends Node
 
-#TODO: get_goal_text from level. like "get 100 points" or "get 12 4-combo's"
+# TODO: get_goal_text from level. like "get 100 points" or "get 12 4-combo's"
+# TODO: function that returns a moveLimit from a given score and average points per move
+# TODO: function that returns a timeLimit from a given score, average PPM and average time between moves
 
 func get_block_type(level: Level, index: int):
 	var entry = level.cells[index]

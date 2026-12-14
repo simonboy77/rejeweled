@@ -43,7 +43,16 @@ var levels = [
 		basic, basic, basic, basic, basic, basic,
 		basic, basic, basic, basic, basic, basic,
 		basic, basic, basic, basic, basic, basic,
-	]), 100),
+	]), 100, 20, Globals.Limit.MOVES),
+	
+	Level.new(6, 6, PackedInt32Array([
+		basic, basic, basic, basic, basic, basic,
+		basic, basic, basic, basic, basic, basic,
+		basic, basic, basic, basic, basic, basic,
+		basic, basic, basic, basic, basic, basic,
+		basic, basic, basic, basic, basic, basic,
+		basic, basic, basic, basic, basic, basic,
+	]), 100, 30, Globals.Limit.TIME),
 	
 	Level.new(8, 8, PackedInt32Array([
 		gap,   gap,   gap,   gap,   gap,   gap,   gap,   empty,

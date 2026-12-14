@@ -7,26 +7,33 @@ class_name Level extends Object
 #TODO: a level could be compressed into a long number (or a byte array)
 
 # new format, u32, 8-bit block type, 8-bit block flags, 16-bit tile flags
-var dim:Vector2
+var dim:Vector2i = Vector2i(0, 0)
 var cells:PackedInt32Array = []
 
 # var starOneThreshold = 0 # starOne is always granted on level completion
-var starTwoThreshold = 0.8
-var starThreeThreshold = 0.6
+var starTwoThreshold:float = 0.8
+var starThreeThreshold:float = 0.6
 
-var limit = 100 # 0 is unlimited
-var limitType = Globals.Limit.MOVES
+var limit:int = 100 # 0 is unlimited
+var limitType:Globals.Limit = Globals.Limit.MOVES
 
-var targetScore = 100 # 0 means score is not important
-var targetShapes = 0 # for the shape-matching challenge
+var targetScore:int  = 100 # 0 means score is not important
+var targetShapes:int = 0 # for the shape-matching challenge
 
-var wallModifier = 0 # walls have 1 by default, but it can be increased
-var dirtyModifier = 0
-var volatileLimit = 0
+# NOTE: all of these are 1 by default, but can be increased for increased difficulty
+var wallModifier:int  = 0
+var dirtyModifier:int = 0
+var volatileLimit:int = 0
 
-func _init(columns:int, rows:int, cellArray:PackedInt32Array, nTargetScore:int = 0):
+func _init(columns:int, rows:int, cellArray:PackedInt32Array,
+		_targetScore:int = 0, _limit:int = 0, _limitType:Globals.Limit = Globals.Limit.MOVES,
+		_targetShapes:int = 0):
 	dim.x = columns
 	dim.y = rows
 	cells = cellArray
 	
-	targetScore = nTargetScore
+	targetScore  = _targetScore
+	targetShapes = _targetShapes
+	
+	limit = _limit
+	limitType = _limitType

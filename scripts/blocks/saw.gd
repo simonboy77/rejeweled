@@ -54,7 +54,7 @@ func launch(direction, speed):
 
 func _physics_process(delta):
 	if moving:
-		sprite.rotate(delta * 10)
+		sprite.rotate(delta * 10.0)
 		set_global_position(get_global_position().move_toward(moveTargets[0], moveSpeed * delta))
 		if get_global_position() == moveTargets[0]:
 			hit_block.emit(Grid.coor_from_screen_pos(moveTargets[0]), moveDirection)

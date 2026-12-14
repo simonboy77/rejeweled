@@ -6,7 +6,7 @@ extends Node
 enum Screen { HOME, BOARD, LEVELS, TEST }
 
 const REFRESH_ANIM_TIME = 0.6
-const CELL_DIM = Vector2(170, 170) # IMPORTANT
+const CELL_DIM = Vector2i(170, 170) # IMPORTANT
 
 # if these are multiples of each other, shit lines up nice
 const BLOCK_TILES_PER_SECOND = 10; const SAW_TILES_PER_SECOND = 12

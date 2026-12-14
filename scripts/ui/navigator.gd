@@ -55,7 +55,7 @@ func enter_screen(screenId):
 			screenNodes[Globals.Screen.BOARD].show()
 			
 			await get_tree().process_frame # NOTE: let container layout build-up first
-			screenNodes[Globals.Screen.BOARD].Board.load_level()
+			screenNodes[Globals.Screen.BOARD].load_level()
 		Globals.Screen.LEVELS:
 			screenNodes[Globals.Screen.LEVELS].show()
 			

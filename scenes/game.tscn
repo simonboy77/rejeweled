@@ -39,6 +39,7 @@ theme_override_constants/margin_bottom = 80
 script = ExtResource("3_lbhrr")
 
 [node name="Screen_Home" type="Control" parent="Navigator" unique_id=1035378093]
+visible = false
 propagate_maximum_size = true
 layout_mode = 2
 script = ExtResource("4_u5sy4")
@@ -419,7 +420,6 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="Screen_Board" type="Control" parent="Navigator" unique_id=796269454]
-visible = false
 propagate_maximum_size = true
 layout_mode = 2
 script = ExtResource("5_p57ef")
@@ -528,9 +528,69 @@ horizontal_alignment = 2
 autowrap_mode = 2
 
 [node name="Bar_Score" type="ProgressBar" parent="Navigator/Screen_Board/vcon" unique_id=901958021]
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 theme_override_font_sizes/font_size = 200
 step = 1.0
+show_percentage = false
+
+[node name="Lbl_ScoreVal" type="Label" parent="Navigator/Screen_Board/vcon/Bar_Score" unique_id=262217826]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 200
+
+[node name="Lbl_ScoreDesc" type="Label" parent="Navigator/Screen_Board/vcon/Bar_Score" unique_id=1537260828]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = " Score "
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 200
+
+[node name="Bar_Limit" type="ProgressBar" parent="Navigator/Screen_Board/vcon" unique_id=1700480500]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_override_font_sizes/font_size = 200
+step = 1.0
+show_percentage = false
+
+[node name="Lbl_LimitVal" type="Label" parent="Navigator/Screen_Board/vcon/Bar_Limit" unique_id=579847599]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 200
+
+[node name="Lbl_LimitDesc" type="Label" parent="Navigator/Screen_Board/vcon/Bar_Limit" unique_id=1626416434]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = " Desc "
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 200
 
 [node name="BoardRect" type="Control" parent="Navigator/Screen_Board/vcon" unique_id=1481713572]
 propagate_maximum_size = true
@@ -791,31 +851,32 @@ visible = false
 propagate_maximum_size = true
 layout_mode = 2
 
-[node name="VFlowContainer" type="VFlowContainer" parent="Navigator/Screen_Test" unique_id=961445044]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="ProgressBar" type="ProgressBar" parent="Navigator/Screen_Test" unique_id=124677432]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 5.0
+offset_right = 666.0
+offset_bottom = 58.0
+value = 60.0
+show_percentage = false
 
-[node name="Label" type="Label" parent="Navigator/Screen_Test/VFlowContainer" unique_id=1629832397]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/font_size = 200
-text = "TEST"
+[node name="Label" type="Label" parent="Navigator/Screen_Test" unique_id=1771005845]
+layout_mode = 0
+offset_left = 388.0
+offset_top = 7.0
+offset_right = 576.0
+offset_bottom = 69.0
+text = "Moves Left"
+resize_font_to_fit = true
 
-[node name="Label2" type="Label" parent="Navigator/Screen_Test/VFlowContainer" unique_id=769167687]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/font_size = 200
-text = "TEST"
-
-[node name="Label3" type="Label" parent="Navigator/Screen_Test/VFlowContainer" unique_id=1252376248]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/font_size = 200
-text = "TEST"
+[node name="Label2" type="Label" parent="Navigator/Screen_Test" unique_id=1718039898]
+layout_mode = 0
+offset_left = 606.0
+offset_top = 5.0
+offset_right = 662.0
+offset_bottom = 59.0
+text = "20"
+resize_font_to_fit = true
 
 [connection signal="pressed" from="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer/Btn_Adventure" to="Navigator/Screen_Home" method="start_adventure"]
 [connection signal="pressed" from="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer/Btn_Quit" to="Navigator/Screen_Home" method="quit"]

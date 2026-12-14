@@ -1,13 +1,19 @@
 @tool
 extends Control
 
-var Grid  = preload("res://scripts/board/board_grid.gd").new()
+var Grid  = preload("res://scripts/board/board_grid.gd" ).new()
 var Logic = preload("res://scripts/board/board_logic.gd").new()
 
-signal board_loaded()
-signal score_changed(oldScore, newScore)
-signal move_count_changed(oldMoveCount, newMoveCount)
+enum BoardState { UNLOADED, PLAYING, VICTORY, DEFEAT }
+
+signal level_loaded()
 signal refreshing_board()
+
+signal score_changed(score)
+signal limit_changed()
+
+signal victory()
+signal defeat()
 
 const Z_BLOCK     = 1
 const Z_SAW       = 10
@@ -17,36 +23,34 @@ var blockScene     = preload("res://scenes/block.tscn")
 var sawScene       = preload("res://scenes/saw.tscn")
 var explosionScene = preload("res://scenes/explosion.tscn")
 
-# TODO: add fillableBlocks array that contains the indexes of every block that isnt a gap
-var gBlocks:Array[Node]        = [];
-
-var gTouchPos:Vector2 = Vector2(0, 0);
-var gSelectedBlock:int = -1;
-
-var gSawCount:  int   = 0; var gStarCount:int   = 0
-var gBlockSpeed:float = 0; var gSawSpeed: float = 0
-
-var gScore:int = 0; var gMoveCount:int  = 0
-
-var gCheckBoard:bool   = false
-var gBoardLoaded: bool = false
-
-# pre-calc beauties
-var gBlockPaths:Array[Array]       = [] # contains the shortest path to the top of the board for each block
-var gBlocksByPathLength:Array[int] = [] # contains blockIndexes sorted from longest path to shortest path
-
 var gTestLevel = Level.new(0, 0, [])
+var gCheckBoard:bool;  var gBoardState:BoardState
+var gTouchPos:Vector2; var gSelectedBlock:int;
+
+var gBlocks:Array[Node]
+var gBlockPaths:Array[Array]       # shortest path to the top of the board for each block
+var gBlocksByPathLength:Array[int] # blockIndexes sorted from longest path to shortest path
+
+var gSawCount:int;     var gStarCount:int
+var gBlockSpeed:float; var gSawSpeed: float
+
+var gScore:int;     var gScoreTarget:int
+var gMoveCount:int; var gPlayTime:float
+var gLimit:int;     var gLimitType:Globals.Limit
 
 func reset():
-	gBoardLoaded = false
-	set_score(0)
-	set_move_count(0)
+	gCheckBoard = false; gBoardState = BoardState.UNLOADED
+	gTouchPos = Vector2(0.0, 0.0); gSelectedBlock = -1
 	
 	gBlocks.clear()
 	gBlockPaths.clear(); gBlocksByPathLength.clear()
 	
-	gSelectedBlock = -1
-	gSawCount = 0; gStarCount = 0
+	gSawCount   = 0;   gStarCount = 0
+	gBlockSpeed = 0.0; gSawSpeed  = 0.0
+	
+	gScore     = 0; gScoreTarget = 0
+	gMoveCount = 0; gPlayTime    = 0.0;
+	gLimit     = 0; gLimitType   = Globals.Limit.MOVES
 	
 	for child in get_children():
 		remove_child(child)
@@ -61,7 +65,7 @@ func _ready():
 		LevelUtil.fill(gTestLevel, packedCell, 6, 6)
 
 func _draw():
-	if Engine.is_editor_hint(): # NOTE: draw test level
+	if Engine.is_editor_hint(): # NOTE: draw test level for UI design purposes
 		load_level_object(gTestLevel)
 
 func load_level():
@@ -73,6 +77,10 @@ func load_level_object(level):
 	
 	gBlockSpeed = Grid.get_cell_dim().x * Globals.BLOCK_TILES_PER_SECOND
 	gSawSpeed = Grid.get_cell_dim().x * Globals.SAW_TILES_PER_SECOND
+	
+	gScoreTarget = level.targetScore
+	gLimit       = level.limit
+	gLimitType   = level.limitType
 	
 	for gridIndex in Grid.get_count():
 		var blockType  = LevelUtil.get_block_type( level, gridIndex)
@@ -113,27 +121,36 @@ func load_level_object(level):
 	calc_block_paths()
 	calc_sorted_path_lengths()
 	gCheckBoard = true
-	gBoardLoaded = true
+	gBoardState = BoardState.PLAYING
 	
-	board_loaded.emit()
+	level_loaded.emit()
 
-func set_score(newScore):
-	var oldScore = gScore
-	gScore = newScore
+func get_moves_remaining() -> int:
+	return max(0,   gLimit - gMoveCount) if (gLimitType == Globals.Limit.MOVES) else 0
+
+func get_time_remaining() -> float:
+	return max(0.0, gLimit - gPlayTime ) if (gLimitType == Globals.Limit.TIME ) else 0.0
+
+func get_score()        -> int:           return gScore
+func get_target_score() -> int:           return gScoreTarget
+func get_limit()      ->   int:           return gLimit
+func get_limit_type() ->   Globals.Limit: return gLimitType
+
+func set_score(score):
+	gScore = score
+	score_changed.emit(gScore)
 	
-	if oldScore != newScore:
-		score_changed.emit(oldScore, newScore)
+	# NOTE: scoreTarget of 0 means that score is not important
+	if (gScoreTarget > 0) && (gScore >= gScoreTarget):
+		gBoardState = BoardState.VICTORY
+		victory.emit()
 
-func increase_score(increase):
-	set_score(gScore + increase)
+func set_move_count(moveCount):
+	gMoveCount = moveCount
+	if gLimitType == Globals.Limit.MOVES: limit_changed.emit()
 
-func set_move_count(newMoveCount):
-	var oldMoveCount = gMoveCount
-	gMoveCount = newMoveCount
-	move_count_changed.emit(oldMoveCount, newMoveCount)
-
-func increase_move_count(increase):
-	set_move_count(gMoveCount + increase)
+func increase_move_count(increase): set_move_count(gMoveCount + increase)
+func increase_score(increase):      set_score(gScore + increase)
 
 func get_blocks_overview():
 	var blocksOverview = []
@@ -613,10 +630,17 @@ func any_specials_running():
 	return ((gSawCount > 0) || (gStarCount > 0))
 
 func board_paused():
-	return (!gBoardLoaded || Engine.is_editor_hint())
+	return ((gBoardState == BoardState.UNLOADED) || Engine.is_editor_hint())
+
+func input_allowed():
+	var allowed = (!board_paused() && !any_specials_running() && (gBoardState == BoardState.PLAYING))
+	if (gLimitType == Globals.Limit.MOVES): allowed = allowed && (get_moves_remaining() > 0)
+	if (gLimitType == Globals.Limit.TIME ): allowed = allowed && (get_time_remaining()  > 0.0)
+	
+	return allowed
 
 func _input(event):
-	if !board_paused() && !any_specials_running():
+	if input_allowed():
 		if event is InputEventMouseButton:
 			if event.is_pressed():
 				if Grid.contains_pos(event.position):
@@ -637,8 +661,12 @@ func _input(event):
 
 func _process(delta: float) -> void:
 	if !board_paused():
+		# NOTE: process time (defeat is only processed after board is settled)
+		gPlayTime += delta
+		if (gLimitType == Globals.Limit.TIME): limit_changed.emit()
+		
 		# NOTE: progress blocks (moving, clearing, spinning, etc)
-		var simpleDelta = snappedf(delta, 0.001) # NOTE: this prevents floating point errors from desyncing blocks
+		var simpleDelta = snappedf(delta, 0.001) # NOTE: prevents floating point errors from desyncing blocks
 		for block in gBlocks:
 			block.progress(simpleDelta)
 		
@@ -660,9 +688,16 @@ func _process(delta: float) -> void:
 			if gCheckBoard:
 				process_board()
 				gCheckBoard = false
-			elif Logic.should_refresh() && are_blocks_settled():
-				refreshing_board.emit(); shuffle()
-				Logic.refresh_executed()
+			elif are_blocks_settled():
+				var moveLimitReached = (gLimitType == Globals.Limit.MOVES) && (get_moves_remaining() <= 0)
+				var timeLimitReached = (gLimitType == Globals.Limit.TIME ) && (get_time_remaining()  <= 0.0)
+				
+				if (moveLimitReached || timeLimitReached):
+					gBoardState = BoardState.DEFEAT
+					defeat.emit()
+				elif Logic.should_refresh():
+					refreshing_board.emit(); shuffle()
+					Logic.refresh_executed()
 
 func _on_block_cleared(): gCheckBoard = true
 func _on_block_moved():   gCheckBoard = true
