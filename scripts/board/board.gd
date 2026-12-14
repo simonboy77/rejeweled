@@ -48,9 +48,9 @@ func reset():
 	gSelectedBlock = -1
 	gSawCount = 0; gStarCount = 0
 	
-	for n in get_children():
-		remove_child(n)
-		n.queue_free()
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
 
 func _ready():
 	Logic.assign_grid_instance(Grid)

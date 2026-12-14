@@ -83,6 +83,10 @@ func _draw() -> void:
 		var textPos  = base.get_center() - (textDim / 2)
 		draw_string(font, textPos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, textSize, Color(1, 1, 1))
 
+func set_text(newText:String):
+	text = newText
+	queue_redraw()
+
 func _get_minimum_size():
 	var minSize = ( (widthBorder * 2) + (widthSeam * 2) + (widthSlant * 2) ) * 2
 	return Vector2(minSize, minSize)

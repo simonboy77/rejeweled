@@ -12,6 +12,7 @@ func _ready() -> void:
 	
 	screenNodes[Globals.Screen.HOME   ] = $Screen_Home
 	screenNodes[Globals.Screen.BOARD  ] = $Screen_Board
+	screenNodes[Globals.Screen.LEVELS ] = $Screen_Levels
 	screenNodes[Globals.Screen.TEST   ] = $Screen_Test
 	
 	for screenIndex in screenNodes.size():
@@ -55,6 +56,11 @@ func enter_screen(screenId):
 			
 			await get_tree().process_frame # NOTE: let container layout build-up first
 			screenNodes[Globals.Screen.BOARD].Board.load_level()
+		Globals.Screen.LEVELS:
+			screenNodes[Globals.Screen.LEVELS].show()
+			
+			await get_tree().process_frame # NOTE: let container layout build-up first
+			screenNodes[Globals.Screen.LEVELS].load_level_select()
 
 func exit_screen(screenId):
 	match screenId:
@@ -63,3 +69,5 @@ func exit_screen(screenId):
 		Globals.Screen.BOARD:
 			screenNodes[Globals.Screen.BOARD].Board.reset()
 			screenNodes[Globals.Screen.BOARD].hide();
+		Globals.Screen.LEVELS:
+			screenNodes[Globals.Screen.LEVELS].hide()

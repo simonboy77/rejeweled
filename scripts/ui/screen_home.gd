@@ -1,11 +1,10 @@
 extends Control
 
-func _init() -> void:
+func _init() -> void: # NOTE: important for consistent ui behaviour between editor and build
 	hide()
 
-func start_level():
-	GameState.level = LevelList.level_10
-	%Navigator.switch_to(Globals.Screen.BOARD)
+func start_adventure():
+	%Navigator.switch_to(Globals.Screen.LEVELS)
 
 func quit():
 	get_tree().quit()

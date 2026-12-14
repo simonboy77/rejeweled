@@ -7,8 +7,7 @@ var Board = null
 var ScoreBar = null
 var RefreshLabel = null
 
-func _init() -> void:
-	# NOTE: important for consistent ui behaviour between editor and build
+func _init() -> void: # NOTE: important for consistent ui behaviour between editor and build
 	hide()
 
 func _ready() -> void:

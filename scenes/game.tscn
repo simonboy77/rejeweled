@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://22pa85u7haon" path="res://scripts/ui/screen_home.gd" id="4_u5sy4"]
 [ext_resource type="Script" uid="uid://c6ttlvuhu3qcx" path="res://scripts/board/board.gd" id="5_iywne"]
 [ext_resource type="Script" uid="uid://dmvcwrhnv2xya" path="res://scripts/ui/screen_board.gd" id="5_p57ef"]
+[ext_resource type="Script" uid="uid://cyusiguwu5giw" path="res://scripts/ui/screen_levels.gd" id="8_gee14"]
 
 [node name="Game" type="Node" unique_id=1133214854]
 script = ExtResource("1_fcdgp")
@@ -763,6 +764,28 @@ script = ExtResource("4_lbhrr")
 text = "Shuffle"
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
+[node name="Screen_Levels" type="Control" parent="Navigator" unique_id=755920834]
+layout_mode = 2
+script = ExtResource("8_gee14")
+
+[node name="scroll" type="ScrollContainer" parent="Navigator/Screen_Levels" unique_id=1077204163]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="grid" type="GridContainer" parent="Navigator/Screen_Levels/scroll" unique_id=1374051193]
+propagate_maximum_size = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 80
+theme_override_constants/v_separation = 80
+columns = 3
+
 [node name="Screen_Test" type="Control" parent="Navigator" unique_id=1571112850]
 visible = false
 propagate_maximum_size = true
@@ -794,7 +817,7 @@ size_flags_vertical = 3
 theme_override_font_sizes/font_size = 200
 text = "TEST"
 
-[connection signal="pressed" from="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer/Btn_Adventure" to="Navigator/Screen_Home" method="start_level"]
+[connection signal="pressed" from="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer/Btn_Adventure" to="Navigator/Screen_Home" method="start_adventure"]
 [connection signal="pressed" from="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer/Btn_Quit" to="Navigator/Screen_Home" method="quit"]
 [connection signal="pressed" from="Navigator/Screen_Board/vcon/hcon/Btn_Back" to="Navigator" method="back"]
 [connection signal="pressed" from="Navigator/Screen_Board/Btn_Clear" to="Navigator/Screen_Board" method="_on_btn_clear_pressed"]
