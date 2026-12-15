@@ -1,6 +1,8 @@
 @tool
 extends Node
 
+# TODO: rewrite this to use integer instead of floats
+
 var layout = Vector2(); var cellDim = Vector2()
 var rect = Rect2()
 
@@ -127,13 +129,16 @@ func has_below_index(index):
 func has_index(index):
 	return ((index >= 0) && (index < get_count()))
 
-func next_coor(coor):
+func get_next_coor(coor):
 	coor.x += 1
 	if coor.x >= layout.x:
 		coor.x = 0
 		coor.y += 1
 	
 	return coor
+
+func has_next_coor(coor):
+	return has_coor(get_next_coor(coor))
 
 func get_next_index(index, direction):
 	match direction:

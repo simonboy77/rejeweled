@@ -90,6 +90,3 @@ func set_text(newText:String):
 func _get_minimum_size():
 	var minSize = ( (widthBorder * 2) + (widthSeam * 2) + (widthSlant * 2) ) * 2
 	return Vector2(minSize, minSize)
-
-func _process(_delta: float) -> void:
-	pass

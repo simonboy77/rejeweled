@@ -1,21 +1,22 @@
 @tool
 extends Node
 
-var Grid = null
-var thread: Thread
-var stopThread = false; var shouldRefresh = false
+var Grid = null; var thread: Thread
+var gStopThread = false; var gShouldRefresh = false
 
 func _init():
 	thread = Thread.new()
+	gStopThread = false
+	gShouldRefresh = false
 
 func assign_grid_instance(gridInstance):
 	Grid = gridInstance
 
 func should_refresh():
-	return (shouldRefresh && !thread.is_alive())
+	return (gShouldRefresh && !thread.is_alive())
 
 func refresh_executed():
-	shouldRefresh = false
+	gShouldRefresh = false
 
 func find_combo_at_index_in_overview_full(blockIndex, blocksOverview, blocksChecked, comboBlocks := []):
 	var partOfCombo = false
@@ -131,37 +132,40 @@ func swap_overview_blocks(blocksOverview, blockIndex, swapIndex):
 	blocksOverview[swapIndex]  = blockType
 
 func check_for_swap_combos(blocksOverview):
+	# NOTE: if there's a special block, then there's always an option (FOR NOW)
 	for blockType in blocksOverview:
 		if Globals.block_is_special(blockType):
 			return
 	
 	var coor = Vector2(0, 0); var swapComboFound = false
-	while !stopThread && !swapComboFound:
+	var checkDirs = [ Globals.DIR_RIGHT, Globals.DIR_BELOW ]
+	
+	while !gStopThread && !swapComboFound && Grid.has_coor(coor):
 		var blockIndex = Grid.index_from_coor(coor)
-		for dir in Globals.dirRange:
-			if Grid.has_next_index(blockIndex, dir):
-				var nextIndex = Grid.get_next_index(blockIndex, dir)
-				swap_overview_blocks(blocksOverview, blockIndex, nextIndex)
-				
-				if find_combo_at_index_in_overview(blockIndex, blocksOverview):
-					swapComboFound = true; break
-				else:
-					swap_overview_blocks(blocksOverview, blockIndex, nextIndex)
-		
-		if !swapComboFound:
-			coor = Grid.next_coor(coor)
-			if !Grid.has_coor(coor):
-				shouldRefresh = true; break
+		if Globals.block_can_swap(blocksOverview[blockIndex]):
+			for dir in checkDirs:
+				if Grid.has_next_index(blockIndex, dir):
+					var nextIndex = Grid.get_next_index(blockIndex, dir)
+					if Globals.block_can_swap(blocksOverview[nextIndex]):
+						swap_overview_blocks(blocksOverview, blockIndex, nextIndex)
+						
+						if find_combo_at_index_in_overview(blockIndex, blocksOverview):
+							swapComboFound = true; break
+						else:
+							swap_overview_blocks(blocksOverview, blockIndex, nextIndex)
+		coor = Grid.get_next_coor(coor)
+	
+	gShouldRefresh = !swapComboFound
 
 func stop_check_for_combos():
 	if thread.is_alive() || thread.is_started():
-		stopThread = true
+		gStopThread = true
 		thread.wait_to_finish()
 
 func restart_check_for_combos(blocksOverview):
 	stop_check_for_combos()
 	
-	stopThread = false; shouldRefresh = false
+	gStopThread = false; gShouldRefresh = false
 	thread.start(check_for_swap_combos.bind(blocksOverview))
 
 func start_check_for_combos(blocksOverview):

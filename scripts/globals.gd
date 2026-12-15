@@ -31,7 +31,7 @@ enum BlockFlag { ENHANCED = 0x01, BOOSTED = 0x02, VOLATILE = 0x04 }
 # NOTE: used in 16-bit unsigned integer
 enum TileFlag  { ENHANCED = 0x0001, BOOSTED = 0x0002, DIRTY = 0x0004 }
 
-enum Limit { MOVES, TIME }
+enum Limit { NONE, MOVES, TIME }
 
 const blockTextureRed    = preload("res://sprites/blocks/basic/red.png")
 const blockTextureGreen  = preload("res://sprites/blocks/basic/green.png")

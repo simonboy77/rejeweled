@@ -23,7 +23,9 @@ var blockScene     = preload("res://scenes/block.tscn")
 var sawScene       = preload("res://scenes/saw.tscn")
 var explosionScene = preload("res://scenes/explosion.tscn")
 
-var gTestLevel = Level.new(0, 0, [])
+var gWorldIndex:int; var gLevelIndex:int
+var gTestLevel:Level = Level.new(0, 0, [])
+
 var gCheckBoard:bool;  var gBoardState:BoardState
 var gTouchPos:Vector2; var gSelectedBlock:int;
 
@@ -39,6 +41,8 @@ var gMoveCount:int; var gPlayTime:float
 var gLimit:int;     var gLimitType:Globals.Limit
 
 func reset():
+	gWorldIndex = 0; gLevelIndex = 0
+	
 	gCheckBoard = false; gBoardState = BoardState.UNLOADED
 	gTouchPos = Vector2(0.0, 0.0); gSelectedBlock = -1
 	
@@ -68,13 +72,21 @@ func _draw():
 	if Engine.is_editor_hint(): # NOTE: draw test level for UI design purposes
 		load_level_object(gTestLevel)
 
-func load_level():
-	load_level_object(GameState.level)
+func load_level_from_state():
+	load_level_index(GameState.worldIndex, GameState.levelIndex)
 
-func load_level_object(level):
+func load_level_index(worldIndex:int, levelIndex:int):
+	gWorldIndex = worldIndex; gLevelIndex = levelIndex
+	load_level_object(LevelList.get_level(LevelList.get_level_coor(worldIndex, levelIndex)))
+
+func load_level_object(level:Level):
+	# NOTE: reset() clears the world/levelIndex and because I want to keep allowing testLevels to be
+	# loaded from Level object, this is the work-around
+	var worldIndex = gWorldIndex; var levelIndex = gLevelIndex
 	reset()
-	Grid.arrange(level.dim, get_global_rect())
+	gWorldIndex = worldIndex; gLevelIndex = levelIndex
 	
+	Grid.arrange(level.dim, get_global_rect())
 	gBlockSpeed = Grid.get_cell_dim().x * Globals.BLOCK_TILES_PER_SECOND
 	gSawSpeed = Grid.get_cell_dim().x * Globals.SAW_TILES_PER_SECOND
 	
@@ -125,16 +137,19 @@ func load_level_object(level):
 	
 	level_loaded.emit()
 
+func get_level_coor()   -> Vector2i:      return LevelList.get_level_coor(gWorldIndex, gLevelIndex)
+func get_world_index()  -> int:           return gWorldIndex
+func get_level_index()  -> int:           return gLevelIndex
+func get_score()        -> int:           return gScore
+func get_target_score() -> int:           return gScoreTarget
+func get_limit()        -> int:           return gLimit
+func get_limit_type()   -> Globals.Limit: return gLimitType
+
 func get_moves_remaining() -> int:
 	return max(0,   gLimit - gMoveCount) if (gLimitType == Globals.Limit.MOVES) else 0
 
 func get_time_remaining() -> float:
 	return max(0.0, gLimit - gPlayTime ) if (gLimitType == Globals.Limit.TIME ) else 0.0
-
-func get_score()        -> int:           return gScore
-func get_target_score() -> int:           return gScoreTarget
-func get_limit()      ->   int:           return gLimit
-func get_limit_type() ->   Globals.Limit: return gLimitType
 
 func set_score(score):
 	gScore = score
@@ -692,7 +707,7 @@ func _process(delta: float) -> void:
 				var moveLimitReached = (gLimitType == Globals.Limit.MOVES) && (get_moves_remaining() <= 0)
 				var timeLimitReached = (gLimitType == Globals.Limit.TIME ) && (get_time_remaining()  <= 0.0)
 				
-				if (moveLimitReached || timeLimitReached):
+				if ((gBoardState == BoardState.PLAYING) && (moveLimitReached || timeLimitReached)):
 					gBoardState = BoardState.DEFEAT
 					defeat.emit()
 				elif Logic.should_refresh():
