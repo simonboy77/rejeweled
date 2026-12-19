@@ -2,7 +2,6 @@
 extends Control
 
 # TODO: popup numbers indicating score gained
-# TODO: after resizing the window, positions are way off track, fix this
 
 var Grid  = preload("res://scripts/board/board_grid.gd" ).new()
 var Logic = preload("res://scripts/board/board_logic.gd").new()
@@ -95,7 +94,7 @@ func load_level_object(level:Level):
 	reset()
 	gWorldIndex = worldIndex; gLevelIndex = levelIndex
 	
-	Grid.arrange(level.dim, get_global_rect())
+	Grid.arrange(level.dim, get_rect())
 	gBlockSpeed = Grid.get_cell_dim().x * Globals.BLOCK_TILES_PER_SECOND
 	gSawSpeed = Grid.get_cell_dim().x * Globals.SAW_TILES_PER_SECOND
 	
@@ -113,14 +112,14 @@ func load_level_object(level:Level):
 			add_child(tile);
 			
 			var gridPos = Grid.center_screen_pos_from_index(gridIndex)
-			tile.set_global_position(gridPos); tile.set_centered(true)
+			tile.set_position(gridPos); tile.set_centered(true)
 			tile.set_texture(Globals.backTileTexture)
 			
 			var block = blockScene.instantiate()
 			block.set_visible(false);
 			
 			gBlocks.append(block); add_child(block)
-			block.set_global_position(gridPos)
+			block.set_position(gridPos)
 			
 			block.cleared.connect(_on_block_cleared)
 			block.moved.connect(_on_block_moved)
@@ -260,7 +259,7 @@ func spawn_block(blockIndex):
 	var goalPos  = Grid.center_screen_pos_from_index(blockIndex)
 	
 	var block = gBlocks[blockIndex]
-	block.set_global_position(abovePos)
+	block.set_position(abovePos)
 	block.random_type()
 	block.start_move(goalPos, block.get_z_index(), gBlockSpeed)
 
@@ -446,7 +445,7 @@ func move_block(blockIndex, direction):
 		var nextBlock = gBlocks[nextIndex]
 		if !nextBlock.is_gap():
 			var block = gBlocks[blockIndex]
-			block.start_move(nextBlock.get_global_position(), block.get_z_index(), gBlockSpeed)
+			block.start_move(nextBlock.get_position(), block.get_z_index(), gBlockSpeed)
 
 func move_bomb(blockIndex, direction):
 	# TODO: this can cause errors when signal are already connected or not connected yet
@@ -467,14 +466,14 @@ func swap_blocks(aIndex, bIndex):
 		gBlocks[aIndex].start_move(bPos, bZ, gBlockSpeed)
 		gBlocks[aIndex].set_z_index(aZ + 2)
 	else:
-		gBlocks[aIndex].set_global_position(bPos)
+		gBlocks[aIndex].set_position(bPos)
 		gBlocks[aIndex].set_z_index(bZ)
 	
 	if !gBlocks[bIndex].is_empty():
 		gBlocks[bIndex].start_move(aPos, aZ, gBlockSpeed)
 		gBlocks[bIndex].set_z_index(bZ + 1)
 	else:
-		gBlocks[bIndex].set_global_position(aPos)
+		gBlocks[bIndex].set_position(aPos)
 		gBlocks[bIndex].set_z_index(aZ)
 	
 	var aBlock = gBlocks[aIndex]
@@ -490,7 +489,7 @@ func spawn_saw(gridIndex, direction):
 		saw.hit_block.connect(_on_saw_hit_block)
 		saw.stopped.connect(_on_saw_stopped)
 		
-		saw.set_global_position(Grid.center_screen_pos_from_index(gridIndex))
+		saw.set_position(Grid.center_screen_pos_from_index(gridIndex))
 		saw.set_z_index(Z_SAW)
 		saw.launch(direction, gSawSpeed)
 		
@@ -522,7 +521,7 @@ func explode_bomb(gridIndex, width := 3, height := 3):
 	if  bomb.moved.is_connected(_on_bomb_moved):  bomb.moved.disconnect(_on_bomb_moved)
 	if !bomb.moved.is_connected(_on_block_moved): bomb.moved.connect(_on_block_moved)
 	
-	var explosionCoor = Grid.coor_from_screen_pos(bomb.get_global_position())
+	var explosionCoor = Grid.coor_from_screen_pos(bomb.get_position())
 	destroy_area(explosionCoor, width, height)
 	
 	var explosionCenter = Grid.center_screen_pos_from_coor(explosionCoor)
@@ -531,7 +530,7 @@ func explode_bomb(gridIndex, width := 3, height := 3):
 	add_child(explosionAnim)
 	
 	explosionAnim.scale = Vector2(width / 3.0, height / 3.0)
-	explosionAnim.set_z_index(Z_EXPLOSION); explosionAnim.set_global_position(explosionCenter)
+	explosionAnim.set_z_index(Z_EXPLOSION); explosionAnim.set_position(explosionCenter)
 	explosionAnim.play()
 
 func activate_star(gridIndex, targetType, targets := []):
@@ -646,8 +645,8 @@ func try_block_move(blockIndex, direction):
 			swap_blocks(blockIndex, swapIndex)
 			increase_move_count(1) # TODO: should combo-less moves also use up a move? as a punishment?
 		else: # fake move attempt
-			var block = gBlocks[blockIndex]; var blockPos = block.get_global_position()
-			var swapBlock = gBlocks[swapIndex]; var swapBlockPos = swapBlock.get_global_position()
+			var block = gBlocks[blockIndex]; var blockPos = block.get_position()
+			var swapBlock = gBlocks[swapIndex]; var swapBlockPos = swapBlock.get_position()
 			
 			block.start_moves([swapBlockPos, blockPos], block.get_z_index(), gBlockSpeed)
 			swapBlock.start_moves([blockPos, swapBlockPos], swapBlock.get_z_index(), gBlockSpeed)
@@ -676,6 +675,7 @@ func input_allowed():
 
 func _input(event):
 	if input_allowed():
+		event = make_input_local(event)
 		if event is InputEventMouseButton:
 			if event.is_pressed():
 				if Grid.contains_pos(event.position):

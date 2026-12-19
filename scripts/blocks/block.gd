@@ -89,8 +89,8 @@ func stop_spin():
 
 func progress_move(delta):
 	if moving: # TODO: what about move_toward overshoot?
-		set_global_position(get_global_position().move_toward(moveTargets[0], moveSpeed * delta))
-		if get_global_position() == moveTargets[0]:
+		set_position(get_position().move_toward(moveTargets[0], moveSpeed * delta))
+		if get_position() == moveTargets[0]:
 			moveTargets.remove_at(0)
 			if moveTargets.size() == 0:
 				set_z_index(moveTargetZ)

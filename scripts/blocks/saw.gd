@@ -22,7 +22,7 @@ func stop():
 
 func launch(direction, speed):
 	moveTargets.clear()
-	var gridIndex = Grid.index_from_screen_pos(get_global_position())
+	var gridIndex = Grid.index_from_screen_pos(get_position())
 	
 	match direction:
 		Globals.DIR_LEFT:
@@ -55,8 +55,8 @@ func launch(direction, speed):
 func _physics_process(delta):
 	if moving:
 		sprite.rotate(delta * 10.0)
-		set_global_position(get_global_position().move_toward(moveTargets[0], moveSpeed * delta))
-		if get_global_position() == moveTargets[0]:
+		set_position(get_position().move_toward(moveTargets[0], moveSpeed * delta))
+		if get_position() == moveTargets[0]:
 			hit_block.emit(Grid.coor_from_screen_pos(moveTargets[0]), moveDirection)
 			moveTargets.remove_at(0)
 			
