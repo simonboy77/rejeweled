@@ -157,16 +157,16 @@ func check_for_swap_combos(blocksOverview):
 	
 	gShouldRefresh = !swapComboFound
 
-func stop_check_for_combos():
+func stop_check_for_swap_combos():
 	if thread.is_alive() || thread.is_started():
 		gStopThread = true
 		thread.wait_to_finish()
 
-func restart_check_for_combos(blocksOverview):
-	stop_check_for_combos()
+func restart_check_for_swap_combos(blocksOverview):
+	stop_check_for_swap_combos()
 	
 	gStopThread = false; gShouldRefresh = false
 	thread.start(check_for_swap_combos.bind(blocksOverview))
 
-func start_check_for_combos(blocksOverview):
-	restart_check_for_combos(blocksOverview)
+func start_check_for_swap_combos(blocksOverview):
+	restart_check_for_swap_combos(blocksOverview)

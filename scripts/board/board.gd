@@ -1,11 +1,7 @@
 @tool
 extends Control
 
-# TODO: implement bonus points for certain actions:
-# - saw should give +1, +2, +3, etc per block hit
-# - if you get two combos in one swap, there should be bonus (can do any time you get score before board is settled, +1 bonus, which resets after board_is_settled)
-# - popup numbers indicating score gained
-
+# TODO: popup numbers indicating score gained
 # TODO: after resizing the window, positions are way off track, fix this
 
 var Grid  = preload("res://scripts/board/board_grid.gd" ).new()
@@ -44,7 +40,7 @@ var gBlocksByPathLength:Array[int] # blockIndexes sorted from longest path to sh
 var gSawCount:int;     var gStarState:StarState
 var gBlockSpeed:float; var gSawSpeed:float
 
-var gScore:int;     var gScoreTarget:int
+var gScore:int;     var gScoreTarget:int; var gScoreBonus:int
 var gMoveCount:int; var gPlayTime:float
 var gLimit:int;     var gLimitType:Globals.Limit
 
@@ -65,7 +61,7 @@ func reset():
 	gSawCount   = 0;
 	gBlockSpeed = 0.0; gSawSpeed  = 0.0
 	
-	gScore     = 0; gScoreTarget = 0
+	gScore     = 0; gScoreTarget = 0; gScoreBonus = 0
 	gMoveCount = 0; gPlayTime    = 0.0;
 	gLimit     = 0; gLimitType   = Globals.Limit.MOVES
 	
@@ -178,7 +174,10 @@ func set_move_count(moveCount):
 	if gLimitType == Globals.Limit.MOVES: limit_changed.emit()
 
 func increase_move_count(increase): set_move_count(gMoveCount + increase)
-func increase_score(increase):      set_score(gScore + increase)
+
+func increase_score(increase):
+	set_score(gScore + increase + gScoreBonus)
+	gScoreBonus += 1
 
 func get_blocks_overview():
 	var blocksOverview = []
@@ -422,7 +421,8 @@ func process_board():
 			process_combo(comboBlocks)
 		
 		if are_blocks_settled() && (comboList.size() == 0):
-			restart_check_for_combos()
+			gScoreBonus = 0 # NOTE: restart the bonus that was building up
+			restart_check_for_swap_combos()
 
 func find_combo_at_index(blockIndex, comboBlocks := []):
 	var blocksOverview = get_blocks_overview()
@@ -436,12 +436,9 @@ func swap_overview_blocks(blocksOverview, blockIndex, swapIndex):
 func stop_check_for_combos():
 	Logic.stop_check_for_combos()
 
-func restart_check_for_combos():
+func restart_check_for_swap_combos():
 	var blocksOverview = get_blocks_overview()
-	Logic.restart_check_for_combos(blocksOverview)
-
-func start_check_for_combos():
-	restart_check_for_combos()
+	Logic.restart_check_for_swap_combos(blocksOverview)
 
 func move_block(blockIndex, direction):
 	if Grid.has_next_index(blockIndex, direction):
