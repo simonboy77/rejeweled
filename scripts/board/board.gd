@@ -175,7 +175,9 @@ func set_move_count(moveCount):
 	gMoveCount = moveCount
 	if gLimitType == Globals.Limit.MOVES: limit_changed.emit()
 
-func increase_move_count(increase): set_move_count(gMoveCount + increase)
+func increase_move_count(increase):
+	set_move_count(gMoveCount + increase)
+	gScoreBonus = 0 # NOTE: restart the bonus that was building up
 
 func increase_score(increase, boardPos:Vector2):
 	if increase > 0:
@@ -428,7 +430,6 @@ func process_board():
 			process_combo(comboBlocks)
 		
 		if are_blocks_settled() && (comboList.size() == 0):
-			gScoreBonus = 0 # NOTE: restart the bonus that was building up
 			restart_check_for_swap_combos()
 
 func find_combo_at_index(blockIndex, comboBlocks := []):
