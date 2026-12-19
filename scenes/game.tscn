@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://22pa85u7haon" path="res://scripts/ui/screen_home.gd" id="4_u5sy4"]
 [ext_resource type="Script" uid="uid://c6ttlvuhu3qcx" path="res://scripts/board/board.gd" id="5_iywne"]
 [ext_resource type="Script" uid="uid://dmvcwrhnv2xya" path="res://scripts/ui/screen_board.gd" id="5_p57ef"]
+[ext_resource type="Script" uid="uid://cdgqpkhju1lyq" path="res://scripts/ui/box.gd" id="8_0tnpc"]
 [ext_resource type="Script" uid="uid://cyusiguwu5giw" path="res://scripts/ui/screen_levels.gd" id="8_gee14"]
 
 [node name="Game" type="Node" unique_id=1133214854]
@@ -24,40 +25,33 @@ grow_vertical = 2
 color = Color(0.7764706, 0.89411765, 1, 1)
 script = ExtResource("2_lnu2h")
 
-[node name="Navigator" type="MarginContainer" parent="." unique_id=1089395738]
+[node name="Navigator" type="Node" parent="." unique_id=170108713]
 unique_name_in_owner = true
-custom_maximum_size = Vector2(1400, 2800)
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 80
-theme_override_constants/margin_top = 80
-theme_override_constants/margin_right = 80
-theme_override_constants/margin_bottom = 80
 script = ExtResource("3_lbhrr")
 
 [node name="Screen_Home" type="Control" parent="Navigator" unique_id=1035378093]
-visible = false
 propagate_maximum_size = true
-layout_mode = 2
-script = ExtResource("4_u5sy4")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Navigator/Screen_Home" unique_id=688196985]
-layout_mode = 1
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("4_u5sy4")
 
-[node name="Spacer_Top" type="Control" parent="Navigator/Screen_Home/VBoxContainer" unique_id=2140546598]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Lbl_Title" type="Label" parent="Navigator/Screen_Home/VBoxContainer" unique_id=26759759]
-layout_mode = 2
+[node name="Lbl_Title" type="Label" parent="Navigator/Screen_Home" unique_id=26759759]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -1100.0
+offset_right = 600.0
+offset_bottom = -761.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_vertical = 1
 size_flags_stretch_ratio = 10.0
 theme_override_constants/outline_size = 20
@@ -66,27 +60,7 @@ text = "Rejeweled"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Spacer_Middle" type="Control" parent="Navigator/Screen_Home/VBoxContainer" unique_id=1590617003]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 6.0
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Navigator/Screen_Home/VBoxContainer" unique_id=2016828010]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 8.0
-
-[node name="Spacer_Left" type="Control" parent="Navigator/Screen_Home/VBoxContainer/HBoxContainer" unique_id=603466884]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Navigator/Screen_Home/VBoxContainer/HBoxContainer" unique_id=1247582668]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 8.0
-theme_override_constants/separation = 80
-
-[node name="Btn_Adventure" type="BaseButton" parent="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=1306315038]
+[node name="Btn_Adventure" type="BaseButton" parent="Navigator/Screen_Home" unique_id=1306315038]
 unique_name_in_owner = false
 process_mode = 0
 process_priority = 0
@@ -115,7 +89,22 @@ custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
 propagate_maximum_size = false
 clip_contents = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -300.0
+offset_right = 600.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
 size_flags_horizontal = 1
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.0
@@ -167,7 +156,7 @@ script = ExtResource("4_lbhrr")
 text = "Adventure"
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
-[node name="Btn_Roguelike" type="BaseButton" parent="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=407307952]
+[node name="Btn_Roguelike" type="BaseButton" parent="Navigator/Screen_Home" unique_id=407307952]
 unique_name_in_owner = false
 process_mode = 0
 process_priority = 0
@@ -196,7 +185,22 @@ custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
 propagate_maximum_size = false
 clip_contents = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = 100.0
+offset_right = 600.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
 size_flags_horizontal = 1
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.0
@@ -234,7 +238,7 @@ accessibility_labeled_by_nodes = Array[NodePath]([])
 accessibility_flow_to_nodes = Array[NodePath]([])
 theme = null
 theme_type_variation = &""
-disabled = false
+disabled = true
 toggle_mode = false
 button_pressed = false
 action_mode = 1
@@ -248,7 +252,7 @@ script = ExtResource("4_lbhrr")
 text = "Roguelike"
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
-[node name="Btn_Options" type="BaseButton" parent="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=1138172426]
+[node name="Btn_Options" type="BaseButton" parent="Navigator/Screen_Home" unique_id=1138172426]
 unique_name_in_owner = false
 process_mode = 0
 process_priority = 0
@@ -277,7 +281,22 @@ custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
 propagate_maximum_size = false
 clip_contents = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = 500.0
+offset_right = 600.0
+offset_bottom = 800.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
 size_flags_horizontal = 1
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.0
@@ -329,7 +348,7 @@ script = ExtResource("4_lbhrr")
 text = "Options"
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
-[node name="Btn_Quit" type="BaseButton" parent="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=440932752]
+[node name="Btn_Quit" type="BaseButton" parent="Navigator/Screen_Home" unique_id=440932752]
 unique_name_in_owner = false
 process_mode = 0
 process_priority = 0
@@ -358,7 +377,22 @@ custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
 propagate_maximum_size = false
 clip_contents = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = 900.0
+offset_right = 500.0
+offset_bottom = 1200.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
 size_flags_horizontal = 1
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.0
@@ -408,35 +442,21 @@ shortcut_feedback = true
 shortcut_in_tooltip = true
 script = ExtResource("4_lbhrr")
 text = "Quit"
-style = 2
+colourScheme = 2
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
-[node name="Spacer_Right" type="Control" parent="Navigator/Screen_Home/VBoxContainer/HBoxContainer" unique_id=1418399056]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Spacer_Bottom" type="Control" parent="Navigator/Screen_Home/VBoxContainer" unique_id=1719254710]
-layout_mode = 2
-size_flags_vertical = 3
-
 [node name="Screen_Board" type="Control" parent="Navigator" unique_id=796269454]
+visible = false
 propagate_maximum_size = true
-layout_mode = 2
-script = ExtResource("5_p57ef")
-
-[node name="vcon" type="VBoxContainer" parent="Navigator/Screen_Board" unique_id=1832691244]
-layout_mode = 1
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 80
+script = ExtResource("5_p57ef")
 
-[node name="hcon" type="HBoxContainer" parent="Navigator/Screen_Board/vcon" unique_id=1034091356]
-layout_mode = 2
-
-[node name="Btn_Back" type="BaseButton" parent="Navigator/Screen_Board/vcon/hcon" unique_id=1663760836]
+[node name="Btn_Back" type="BaseButton" parent="Navigator/Screen_Board" unique_id=1663760836]
 unique_name_in_owner = false
 process_mode = 0
 process_priority = 0
@@ -465,7 +485,22 @@ custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
 propagate_maximum_size = false
 clip_contents = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -1300.0
+offset_right = -400.0
+offset_bottom = -1100.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
 size_flags_horizontal = 1
 size_flags_vertical = 0
 size_flags_stretch_ratio = 1.0
@@ -514,11 +549,124 @@ shortcut = null
 shortcut_feedback = true
 shortcut_in_tooltip = true
 script = ExtResource("4_lbhrr")
-text = "<-"
+icon = 3
+ratio = 0.75
+iconWeight = 0.16
+border = 6
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
-[node name="Lbl_Level" type="Label" parent="Navigator/Screen_Board/vcon/hcon" unique_id=822043864]
-layout_mode = 2
+[node name="Btn_Redo" type="BaseButton" parent="Navigator/Screen_Board" unique_id=840211960]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 2
+auto_translate_mode = 0
+editor_description = ""
+visible = true
+modulate = Color(1, 1, 1, 1)
+self_modulate = Color(1, 1, 1, 1)
+show_behind_parent = false
+top_level = false
+clip_children = 0
+oversampling_with_scale = 0
+light_mask = 1
+visibility_layer = 1
+z_index = 0
+z_as_relative = true
+y_sort_enabled = false
+texture_filter = 0
+texture_repeat = 0
+material = null
+use_parent_material = false
+custom_minimum_size = Vector2(0, 0)
+custom_maximum_size = Vector2(-1, -1)
+propagate_maximum_size = false
+clip_contents = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -1300.0
+offset_right = -100.0
+offset_bottom = -1100.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
+size_flags_horizontal = 1
+size_flags_vertical = 1
+size_flags_stretch_ratio = 1.0
+offset_transform_enabled = false
+offset_transform_position = Vector2(0, 0)
+offset_transform_position_ratio = Vector2(0, 0)
+offset_transform_scale = Vector2(1, 1)
+offset_transform_rotation = 0.0
+offset_transform_pivot = Vector2(0, 0)
+offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+offset_transform_visual_only = true
+localize_numeral_system = true
+layout_direction = 0
+translation_context = &""
+tooltip_text = ""
+tooltip_auto_translate_mode = 0
+focus_neighbor_left = NodePath("")
+focus_neighbor_top = NodePath("")
+focus_neighbor_right = NodePath("")
+focus_neighbor_bottom = NodePath("")
+focus_next = NodePath("")
+focus_previous = NodePath("")
+focus_mode = 2
+focus_behavior_recursive = 0
+mouse_filter = 0
+mouse_behavior_recursive = 0
+mouse_force_pass_scroll_events = true
+mouse_default_cursor_shape = 0
+accessibility_name = ""
+accessibility_description = ""
+accessibility_live = 0
+accessibility_controls_nodes = Array[NodePath]([])
+accessibility_described_by_nodes = Array[NodePath]([])
+accessibility_labeled_by_nodes = Array[NodePath]([])
+accessibility_flow_to_nodes = Array[NodePath]([])
+theme = null
+theme_type_variation = &""
+disabled = false
+toggle_mode = false
+button_pressed = false
+action_mode = 1
+button_mask = 1
+keep_pressed_outside = false
+button_group = null
+shortcut = null
+shortcut_feedback = true
+shortcut_in_tooltip = true
+script = ExtResource("4_lbhrr")
+icon = 2
+ratio = 0.75
+iconWeight = 0.16
+border = 6
+metadata/_custom_type_script = "uid://coggjwrt7eyf0"
+
+[node name="Lbl_Level" type="Label" parent="Navigator/Screen_Board" unique_id=822043864]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -1300.0
+offset_right = 600.0
+offset_bottom = -1100.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 theme_override_constants/outline_size = 10
@@ -526,18 +674,27 @@ theme_override_font_sizes/font_size = 100
 text = "Level 1-1"
 horizontal_alignment = 2
 vertical_alignment = 1
-autowrap_mode = 2
 resize_font_to_fit = true
 maximum_font_size = 200
 
-[node name="Bar_Score" type="ProgressBar" parent="Navigator/Screen_Board/vcon" unique_id=901958021]
-custom_minimum_size = Vector2(0, 200)
-layout_mode = 2
+[node name="Bar_Score" type="ProgressBar" parent="Navigator/Screen_Board" unique_id=901958021]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -1000.0
+offset_right = 600.0
+offset_bottom = -800.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_font_sizes/font_size = 200
 step = 1.0
 show_percentage = false
 
-[node name="Lbl_ScoreVal" type="Label" parent="Navigator/Screen_Board/vcon/Bar_Score" unique_id=262217826]
+[node name="Lbl_Val" type="Label" parent="Navigator/Screen_Board/Bar_Score" unique_id=262217826]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -550,7 +707,7 @@ vertical_alignment = 1
 resize_font_to_fit = true
 maximum_font_size = 200
 
-[node name="Lbl_ScoreDesc" type="Label" parent="Navigator/Screen_Board/vcon/Bar_Score" unique_id=1537260828]
+[node name="Lbl_Desc" type="Label" parent="Navigator/Screen_Board/Bar_Score" unique_id=1537260828]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -562,14 +719,24 @@ vertical_alignment = 1
 resize_font_to_fit = true
 maximum_font_size = 200
 
-[node name="Bar_Limit" type="ProgressBar" parent="Navigator/Screen_Board/vcon" unique_id=1700480500]
-custom_minimum_size = Vector2(0, 120)
-layout_mode = 2
+[node name="Bar_Limit" type="ProgressBar" parent="Navigator/Screen_Board" unique_id=1700480500]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -700.0
+offset_right = 600.0
+offset_bottom = -600.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_font_sizes/font_size = 200
 step = 1.0
 show_percentage = false
 
-[node name="Lbl_LimitVal" type="Label" parent="Navigator/Screen_Board/vcon/Bar_Limit" unique_id=579847599]
+[node name="Lbl_Val" type="Label" parent="Navigator/Screen_Board/Bar_Limit" unique_id=579847599]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -582,7 +749,7 @@ vertical_alignment = 1
 resize_font_to_fit = true
 maximum_font_size = 200
 
-[node name="Lbl_LimitDesc" type="Label" parent="Navigator/Screen_Board/vcon/Bar_Limit" unique_id=1626416434]
+[node name="Lbl_Desc" type="Label" parent="Navigator/Screen_Board/Bar_Limit" unique_id=1626416434]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -595,13 +762,24 @@ vertical_alignment = 1
 resize_font_to_fit = true
 maximum_font_size = 200
 
-[node name="BoardRect" type="Control" parent="Navigator/Screen_Board/vcon" unique_id=1481713572]
+[node name="BoardRect" type="Control" parent="Navigator/Screen_Board" unique_id=1481713572]
 propagate_maximum_size = true
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -700.0
+offset_top = -500.0
+offset_right = 700.0
+offset_bottom = 900.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 6.0
 
-[node name="Board" type="Control" parent="Navigator/Screen_Board/vcon/BoardRect" unique_id=1366794025]
+[node name="Board" type="Control" parent="Navigator/Screen_Board/BoardRect" unique_id=1366794025]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -612,7 +790,7 @@ size_flags_vertical = 3
 size_flags_stretch_ratio = 6.0
 script = ExtResource("5_iywne")
 
-[node name="Lbl_Refresh" type="Label" parent="Navigator/Screen_Board/vcon/BoardRect" unique_id=444461514]
+[node name="Lbl_Refresh" type="Label" parent="Navigator/Screen_Board/BoardRect" unique_id=444461514]
 z_index = 100
 layout_mode = 1
 anchors_preset = 8
@@ -633,206 +811,11 @@ text = "Refresh"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AbilityMenu" type="Control" parent="Navigator/Screen_Board/vcon" unique_id=1023511742]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Btn_Clear" type="BaseButton" parent="Navigator/Screen_Board" unique_id=1545976458]
-unique_name_in_owner = false
-process_mode = 0
-process_priority = 0
-process_physics_priority = 0
-process_thread_group = 0
-physics_interpolation_mode = 2
-auto_translate_mode = 0
-editor_description = ""
-visible = false
-modulate = Color(1, 1, 1, 1)
-self_modulate = Color(1, 1, 1, 1)
-show_behind_parent = false
-top_level = false
-clip_children = 0
-oversampling_with_scale = 0
-light_mask = 1
-visibility_layer = 1
-z_index = 0
-z_as_relative = true
-y_sort_enabled = false
-texture_filter = 0
-texture_repeat = 0
-material = null
-use_parent_material = false
-custom_minimum_size = Vector2(0, 0)
-custom_maximum_size = Vector2(-1, -1)
-propagate_maximum_size = false
-clip_contents = false
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 1773.0
-offset_top = 629.0
-offset_right = 2453.0
-offset_bottom = 896.0
-grow_horizontal = 1
-grow_vertical = 1
-rotation = 0.0
-scale = Vector2(1, 1)
-pivot_offset = Vector2(0, 0)
-pivot_offset_ratio = Vector2(0, 0)
-size_flags_horizontal = 1
-size_flags_vertical = 1
-size_flags_stretch_ratio = 1.0
-offset_transform_enabled = false
-offset_transform_position = Vector2(0, 0)
-offset_transform_position_ratio = Vector2(0, 0)
-offset_transform_scale = Vector2(1, 1)
-offset_transform_rotation = 0.0
-offset_transform_pivot = Vector2(0, 0)
-offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-offset_transform_visual_only = true
-localize_numeral_system = true
-layout_direction = 0
-translation_context = &""
-tooltip_text = ""
-tooltip_auto_translate_mode = 0
-focus_neighbor_left = NodePath("")
-focus_neighbor_top = NodePath("")
-focus_neighbor_right = NodePath("")
-focus_neighbor_bottom = NodePath("")
-focus_next = NodePath("")
-focus_previous = NodePath("")
-focus_mode = 2
-focus_behavior_recursive = 0
-mouse_filter = 0
-mouse_behavior_recursive = 0
-mouse_force_pass_scroll_events = true
-mouse_default_cursor_shape = 0
-accessibility_name = ""
-accessibility_description = ""
-accessibility_live = 0
-accessibility_controls_nodes = Array[NodePath]([])
-accessibility_described_by_nodes = Array[NodePath]([])
-accessibility_labeled_by_nodes = Array[NodePath]([])
-accessibility_flow_to_nodes = Array[NodePath]([])
-theme = null
-theme_type_variation = &""
-disabled = false
-toggle_mode = false
-button_pressed = false
-action_mode = 1
-button_mask = 1
-keep_pressed_outside = false
-button_group = null
-shortcut = null
-shortcut_feedback = true
-shortcut_in_tooltip = true
-script = ExtResource("4_lbhrr")
-text = "Clear"
-
-[node name="Btn_Shuffle" type="BaseButton" parent="Navigator/Screen_Board" unique_id=1711181951]
-unique_name_in_owner = false
-process_mode = 0
-process_priority = 0
-process_physics_priority = 0
-process_thread_group = 0
-physics_interpolation_mode = 2
-auto_translate_mode = 0
-editor_description = ""
-visible = false
-modulate = Color(1, 1, 1, 1)
-self_modulate = Color(1, 1, 1, 1)
-show_behind_parent = false
-top_level = false
-clip_children = 0
-oversampling_with_scale = 0
-light_mask = 1
-visibility_layer = 1
-z_index = 0
-z_as_relative = true
-y_sort_enabled = false
-texture_filter = 0
-texture_repeat = 0
-material = null
-use_parent_material = false
-custom_minimum_size = Vector2(0, 0)
-custom_maximum_size = Vector2(-1, -1)
-propagate_maximum_size = false
-clip_contents = false
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 1785.0
-offset_top = 992.0
-offset_right = 2405.0
-offset_bottom = 1254.0
-grow_horizontal = 1
-grow_vertical = 1
-rotation = 0.0
-scale = Vector2(1, 1)
-pivot_offset = Vector2(0, 0)
-pivot_offset_ratio = Vector2(0, 0)
-size_flags_horizontal = 1
-size_flags_vertical = 1
-size_flags_stretch_ratio = 1.0
-offset_transform_enabled = false
-offset_transform_position = Vector2(0, 0)
-offset_transform_position_ratio = Vector2(0, 0)
-offset_transform_scale = Vector2(1, 1)
-offset_transform_rotation = 0.0
-offset_transform_pivot = Vector2(0, 0)
-offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-offset_transform_visual_only = true
-localize_numeral_system = true
-layout_direction = 0
-translation_context = &""
-tooltip_text = ""
-tooltip_auto_translate_mode = 0
-focus_neighbor_left = NodePath("")
-focus_neighbor_top = NodePath("")
-focus_neighbor_right = NodePath("")
-focus_neighbor_bottom = NodePath("")
-focus_next = NodePath("")
-focus_previous = NodePath("")
-focus_mode = 2
-focus_behavior_recursive = 0
-mouse_filter = 0
-mouse_behavior_recursive = 0
-mouse_force_pass_scroll_events = true
-mouse_default_cursor_shape = 0
-accessibility_name = ""
-accessibility_description = ""
-accessibility_live = 0
-accessibility_controls_nodes = Array[NodePath]([])
-accessibility_described_by_nodes = Array[NodePath]([])
-accessibility_labeled_by_nodes = Array[NodePath]([])
-accessibility_flow_to_nodes = Array[NodePath]([])
-theme = null
-theme_type_variation = &""
-disabled = false
-toggle_mode = false
-button_pressed = false
-action_mode = 1
-button_mask = 1
-keep_pressed_outside = false
-button_group = null
-shortcut = null
-shortcut_feedback = true
-shortcut_in_tooltip = true
-script = ExtResource("4_lbhrr")
-text = "Shuffle"
-metadata/_custom_type_script = "uid://coggjwrt7eyf0"
-
 [node name="OverlayCanvas" type="CanvasLayer" parent="Navigator/Screen_Board" unique_id=1194109182]
 visible = false
 follow_viewport_enabled = true
 
-[node name="Background" type="ColorRect" parent="Navigator/Screen_Board/OverlayCanvas" unique_id=1631618376]
+[node name="Background" type="ColorRect" parent="Navigator/Screen_Board/OverlayCanvas" unique_id=1053132802]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -840,33 +823,69 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.5019608, 0.5019608, 0.5019608, 0.5019608)
 
-[node name="MarginContainer" type="MarginContainer" parent="Navigator/Screen_Board/OverlayCanvas" unique_id=560372769]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="Box" type="Control" parent="Navigator/Screen_Board/OverlayCanvas" unique_id=1639883654]
+propagate_maximum_size = true
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -500.0
+offset_right = 500.0
+offset_bottom = 500.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 160
-theme_override_constants/margin_top = 600
-theme_override_constants/margin_right = 160
-theme_override_constants/margin_bottom = 600
+mouse_filter = 1
+script = ExtResource("8_0tnpc")
+background = Color(0.9254902, 0.9254902, 0.9254902, 1)
+border = 50
+borderColour = Color(0.11764706, 0.654902, 0.88235295, 1)
 
-[node name="Panel" type="Panel" parent="Navigator/Screen_Board/OverlayCanvas/MarginContainer" unique_id=968483802]
-layout_mode = 2
-
-[node name="Lbl_Result" type="Label" parent="Navigator/Screen_Board/OverlayCanvas/MarginContainer/Panel" unique_id=1066097163]
-layout_mode = 0
-offset_left = 27.0
-offset_top = 363.0
-offset_right = 1076.0
-offset_bottom = 730.0
-text = "Result"
+[node name="Temp_Stars" type="Label" parent="Navigator/Screen_Board/OverlayCanvas/Box" unique_id=1598945691]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 400.0
+offset_bottom = -200.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+theme_override_constants/outline_size = 10
+text = "-"
 horizontal_alignment = 1
 vertical_alignment = 1
 resize_font_to_fit = true
 maximum_font_size = 200
 
-[node name="Btn_Next" type="BaseButton" parent="Navigator/Screen_Board/OverlayCanvas/MarginContainer/Panel" unique_id=126319377]
+[node name="Lbl_Result" type="Label" parent="Navigator/Screen_Board/OverlayCanvas/Box" unique_id=1066097163]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -100.0
+offset_right = 400.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+theme_override_constants/outline_size = 10
+text = "Result"
+horizontal_alignment = 1
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 400
+
+[node name="Btn_Back" type="BaseButton" parent="Navigator/Screen_Board/OverlayCanvas/Box" unique_id=645004612]
 unique_name_in_owner = false
 process_mode = 0
 process_priority = 0
@@ -895,23 +914,23 @@ custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
 propagate_maximum_size = false
 clip_contents = false
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 89.0
-offset_top = 820.0
-offset_right = 994.0
-offset_bottom = 1120.0
-grow_horizontal = 1
-grow_vertical = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 200.0
+offset_right = -200.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
 rotation = 0.0
 scale = Vector2(1, 1)
 pivot_offset = Vector2(0, 0)
 pivot_offset_ratio = Vector2(0, 0)
-size_flags_horizontal = 1
+size_flags_horizontal = 6
 size_flags_vertical = 1
 size_flags_stretch_ratio = 1.0
 offset_transform_enabled = false
@@ -959,10 +978,13 @@ shortcut = null
 shortcut_feedback = true
 shortcut_in_tooltip = true
 script = ExtResource("4_lbhrr")
-text = "Next Level"
+icon = 4
+ratio = 0.65
+iconWeight = 0.16
+border = 6
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
-[node name="Btn_Back" type="BaseButton" parent="Navigator/Screen_Board/OverlayCanvas/MarginContainer/Panel" unique_id=645004612]
+[node name="Btn_Redo" type="BaseButton" parent="Navigator/Screen_Board/OverlayCanvas/Box" unique_id=1928493029]
 unique_name_in_owner = false
 process_mode = 0
 process_priority = 0
@@ -991,23 +1013,23 @@ custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
 propagate_maximum_size = false
 clip_contents = false
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 101.0
-offset_top = 1177.0
-offset_right = 488.0
-offset_bottom = 1504.0
-grow_horizontal = 1
-grow_vertical = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = 200.0
+offset_right = 100.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
 rotation = 0.0
 scale = Vector2(1, 1)
 pivot_offset = Vector2(0, 0)
 pivot_offset_ratio = Vector2(0, 0)
-size_flags_horizontal = 1
+size_flags_horizontal = 6
 size_flags_vertical = 1
 size_flags_stretch_ratio = 1.0
 offset_transform_enabled = false
@@ -1055,10 +1077,13 @@ shortcut = null
 shortcut_feedback = true
 shortcut_in_tooltip = true
 script = ExtResource("4_lbhrr")
-text = "X"
+icon = 2
+ratio = 0.75
+iconWeight = 0.16
+border = 6
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
-[node name="Btn_Redo" type="BaseButton" parent="Navigator/Screen_Board/OverlayCanvas/MarginContainer/Panel" unique_id=1928493029]
+[node name="Btn_Next" type="BaseButton" parent="Navigator/Screen_Board/OverlayCanvas/Box" unique_id=126319377]
 unique_name_in_owner = false
 process_mode = 0
 process_priority = 0
@@ -1087,25 +1112,25 @@ custom_minimum_size = Vector2(0, 0)
 custom_maximum_size = Vector2(-1, -1)
 propagate_maximum_size = false
 clip_contents = false
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 560.0
-offset_top = 1191.0
-offset_right = 967.0
-offset_bottom = 1491.0
-grow_horizontal = 1
-grow_vertical = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 200.0
+offset_top = 200.0
+offset_right = 400.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
 rotation = 0.0
 scale = Vector2(1, 1)
 pivot_offset = Vector2(0, 0)
 pivot_offset_ratio = Vector2(0, 0)
 size_flags_horizontal = 1
-size_flags_vertical = 1
-size_flags_stretch_ratio = 1.0
+size_flags_vertical = 10
+size_flags_stretch_ratio = 5.12
 offset_transform_enabled = false
 offset_transform_position = Vector2(0, 0)
 offset_transform_position_ratio = Vector2(0, 0)
@@ -1151,23 +1176,162 @@ shortcut = null
 shortcut_feedback = true
 shortcut_in_tooltip = true
 script = ExtResource("4_lbhrr")
-text = "@"
+icon = 1
+ratio = 0.7
+iconWeight = 0.16
+border = 6
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
 [node name="Screen_Levels" type="Control" parent="Navigator" unique_id=755920834]
-layout_mode = 2
-script = ExtResource("8_gee14")
-
-[node name="scroll" type="ScrollContainer" parent="Navigator/Screen_Levels" unique_id=1077204163]
-layout_mode = 1
+visible = false
+propagate_maximum_size = true
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("8_gee14")
+
+[node name="Btn_Back" type="BaseButton" parent="Navigator/Screen_Levels" unique_id=748377407]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 2
+auto_translate_mode = 0
+editor_description = ""
+visible = true
+modulate = Color(1, 1, 1, 1)
+self_modulate = Color(1, 1, 1, 1)
+show_behind_parent = false
+top_level = false
+clip_children = 0
+oversampling_with_scale = 0
+light_mask = 1
+visibility_layer = 1
+z_index = 0
+z_as_relative = true
+y_sort_enabled = false
+texture_filter = 0
+texture_repeat = 0
+material = null
+use_parent_material = false
+custom_minimum_size = Vector2(0, 0)
+custom_maximum_size = Vector2(-1, -1)
+propagate_maximum_size = false
+clip_contents = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -1300.0
+offset_right = -400.0
+offset_bottom = -1100.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
+size_flags_horizontal = 1
+size_flags_vertical = 1
+size_flags_stretch_ratio = 1.0
+offset_transform_enabled = false
+offset_transform_position = Vector2(0, 0)
+offset_transform_position_ratio = Vector2(0, 0)
+offset_transform_scale = Vector2(1, 1)
+offset_transform_rotation = 0.0
+offset_transform_pivot = Vector2(0, 0)
+offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+offset_transform_visual_only = true
+localize_numeral_system = true
+layout_direction = 0
+translation_context = &""
+tooltip_text = ""
+tooltip_auto_translate_mode = 0
+focus_neighbor_left = NodePath("")
+focus_neighbor_top = NodePath("")
+focus_neighbor_right = NodePath("")
+focus_neighbor_bottom = NodePath("")
+focus_next = NodePath("")
+focus_previous = NodePath("")
+focus_mode = 2
+focus_behavior_recursive = 0
+mouse_filter = 0
+mouse_behavior_recursive = 0
+mouse_force_pass_scroll_events = true
+mouse_default_cursor_shape = 0
+accessibility_name = ""
+accessibility_description = ""
+accessibility_live = 0
+accessibility_controls_nodes = Array[NodePath]([])
+accessibility_described_by_nodes = Array[NodePath]([])
+accessibility_labeled_by_nodes = Array[NodePath]([])
+accessibility_flow_to_nodes = Array[NodePath]([])
+theme = null
+theme_type_variation = &""
+disabled = false
+toggle_mode = false
+button_pressed = false
+action_mode = 1
+button_mask = 1
+keep_pressed_outside = false
+button_group = null
+shortcut = null
+shortcut_feedback = true
+shortcut_in_tooltip = true
+script = ExtResource("4_lbhrr")
+icon = 3
+ratio = 0.75
+iconWeight = 0.16
+border = 6
+metadata/_custom_type_script = "uid://coggjwrt7eyf0"
+
+[node name="Lbl_World" type="Label" parent="Navigator/Screen_Levels" unique_id=833036631]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -1300.0
+offset_right = 600.0
+offset_bottom = -1100.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 100
+text = "World 1"
+horizontal_alignment = 2
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 200
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Navigator/Screen_Levels" unique_id=1077204163]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = -1000.0
+offset_right = 600.0
+offset_bottom = 1400.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="grid" type="GridContainer" parent="Navigator/Screen_Levels/scroll" unique_id=1374051193]
+[node name="GridContainer" type="GridContainer" parent="Navigator/Screen_Levels/ScrollContainer" unique_id=1374051193]
 propagate_maximum_size = false
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1179,40 +1343,115 @@ columns = 3
 [node name="Screen_Test" type="Control" parent="Navigator" unique_id=1571112850]
 visible = false
 propagate_maximum_size = true
-layout_mode = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="ProgressBar" type="ProgressBar" parent="Navigator/Screen_Test" unique_id=124677432]
+[node name="ReButton" type="BaseButton" parent="Navigator/Screen_Test" unique_id=686177210]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 2
+auto_translate_mode = 0
+editor_description = ""
+visible = true
+modulate = Color(1, 1, 1, 1)
+self_modulate = Color(1, 1, 1, 1)
+show_behind_parent = false
+top_level = false
+clip_children = 0
+oversampling_with_scale = 0
+light_mask = 1
+visibility_layer = 1
+z_index = 0
+z_as_relative = true
+y_sort_enabled = false
+texture_filter = 0
+texture_repeat = 0
+material = null
+use_parent_material = false
+custom_minimum_size = Vector2(0, 0)
+custom_maximum_size = Vector2(-1, -1)
+propagate_maximum_size = false
+clip_contents = false
 layout_mode = 0
-offset_left = 1.0
-offset_top = 5.0
-offset_right = 666.0
-offset_bottom = 58.0
-value = 60.0
-show_percentage = false
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 302.0
+offset_top = 483.0
+offset_right = 1018.0
+offset_bottom = 745.0
+grow_horizontal = 1
+grow_vertical = 1
+rotation = 0.0
+scale = Vector2(1, 1)
+pivot_offset = Vector2(0, 0)
+pivot_offset_ratio = Vector2(0, 0)
+size_flags_horizontal = 1
+size_flags_vertical = 1
+size_flags_stretch_ratio = 1.0
+offset_transform_enabled = false
+offset_transform_position = Vector2(0, 0)
+offset_transform_position_ratio = Vector2(0, 0)
+offset_transform_scale = Vector2(1, 1)
+offset_transform_rotation = 0.0
+offset_transform_pivot = Vector2(0, 0)
+offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+offset_transform_visual_only = true
+localize_numeral_system = true
+layout_direction = 0
+translation_context = &""
+tooltip_text = ""
+tooltip_auto_translate_mode = 0
+focus_neighbor_left = NodePath("")
+focus_neighbor_top = NodePath("")
+focus_neighbor_right = NodePath("")
+focus_neighbor_bottom = NodePath("")
+focus_next = NodePath("")
+focus_previous = NodePath("")
+focus_mode = 2
+focus_behavior_recursive = 0
+mouse_filter = 0
+mouse_behavior_recursive = 0
+mouse_force_pass_scroll_events = true
+mouse_default_cursor_shape = 0
+accessibility_name = ""
+accessibility_description = ""
+accessibility_live = 0
+accessibility_controls_nodes = Array[NodePath]([])
+accessibility_described_by_nodes = Array[NodePath]([])
+accessibility_labeled_by_nodes = Array[NodePath]([])
+accessibility_flow_to_nodes = Array[NodePath]([])
+theme = null
+theme_type_variation = &""
+disabled = false
+toggle_mode = false
+button_pressed = false
+action_mode = 1
+button_mask = 1
+keep_pressed_outside = false
+button_group = null
+shortcut = null
+shortcut_feedback = true
+shortcut_in_tooltip = true
+script = ExtResource("4_lbhrr")
+text = "Hallo"
+border = 6
+metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
-[node name="Label" type="Label" parent="Navigator/Screen_Test" unique_id=1771005845]
-layout_mode = 0
-offset_left = 388.0
-offset_top = 7.0
-offset_right = 576.0
-offset_bottom = 69.0
-text = "Moves Left"
-resize_font_to_fit = true
-
-[node name="Label2" type="Label" parent="Navigator/Screen_Test" unique_id=1718039898]
-layout_mode = 0
-offset_left = 606.0
-offset_top = 5.0
-offset_right = 662.0
-offset_bottom = 59.0
-text = "20"
-resize_font_to_fit = true
-
-[connection signal="pressed" from="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer/Btn_Adventure" to="Navigator/Screen_Home" method="start_adventure"]
-[connection signal="pressed" from="Navigator/Screen_Home/VBoxContainer/HBoxContainer/VBoxContainer/Btn_Quit" to="Navigator/Screen_Home" method="quit"]
-[connection signal="pressed" from="Navigator/Screen_Board/vcon/hcon/Btn_Back" to="Navigator" method="back"]
-[connection signal="pressed" from="Navigator/Screen_Board/Btn_Clear" to="Navigator/Screen_Board" method="_on_btn_clear_pressed"]
-[connection signal="pressed" from="Navigator/Screen_Board/Btn_Shuffle" to="Navigator/Screen_Board" method="_on_btn_shuffle_pressed"]
-[connection signal="pressed" from="Navigator/Screen_Board/OverlayCanvas/MarginContainer/Panel/Btn_Next" to="Navigator/Screen_Board" method="load_next_level"]
-[connection signal="pressed" from="Navigator/Screen_Board/OverlayCanvas/MarginContainer/Panel/Btn_Back" to="Navigator" method="back"]
-[connection signal="pressed" from="Navigator/Screen_Board/OverlayCanvas/MarginContainer/Panel/Btn_Redo" to="Navigator/Screen_Board" method="load_level"]
+[connection signal="pressed" from="Navigator/Screen_Home/Btn_Adventure" to="Navigator/Screen_Home" method="start_adventure"]
+[connection signal="pressed" from="Navigator/Screen_Home/Btn_Quit" to="Navigator/Screen_Home" method="quit"]
+[connection signal="pressed" from="Navigator/Screen_Board/Btn_Back" to="Navigator" method="back"]
+[connection signal="pressed" from="Navigator/Screen_Board/Btn_Redo" to="Navigator/Screen_Board" method="load_level"]
+[connection signal="pressed" from="Navigator/Screen_Board/OverlayCanvas/Box/Btn_Back" to="Navigator" method="back"]
+[connection signal="pressed" from="Navigator/Screen_Board/OverlayCanvas/Box/Btn_Redo" to="Navigator/Screen_Board" method="load_level"]
+[connection signal="pressed" from="Navigator/Screen_Board/OverlayCanvas/Box/Btn_Next" to="Navigator/Screen_Board" method="load_next_level"]
+[connection signal="pressed" from="Navigator/Screen_Levels/Btn_Back" to="Navigator" method="back"]

@@ -191,12 +191,12 @@ var worlds = [
 			empty,
 			empty,
 			empty,
-		]), 100),
+		]), 1),
 		
 		Level.new(4, 3, PackedInt32Array([
 			gap, green, blue, green,
 			gap, blue,  gap,  blue,
 			red, red,   gap,  red,
-		]), 100),
+		]), 1),
 	],
 ]

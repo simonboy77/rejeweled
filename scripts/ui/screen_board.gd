@@ -6,7 +6,6 @@ var refreshAnimTime = 0.0
 var Board = null
 var LevelLabel = null; var RefreshLabel = null
 
-
 var ScoreBar = null; var ScoreLabelVal = null; var ScoreLabelDesc = null
 var LimitBar = null; var LimitLabelVal = null; var LimitLabelDesc = null
 
@@ -22,16 +21,16 @@ func _init() -> void: # NOTE: important for consistent ui behaviour between edit
 	hide()
 
 func _ready() -> void:
-	Board = $vcon/BoardRect/Board
-	LevelLabel = $vcon/hcon/Lbl_Level; RefreshLabel = $vcon/BoardRect/Lbl_Refresh
+	Board = $BoardRect/Board
+	LevelLabel = $Lbl_Level; RefreshLabel = $BoardRect/Lbl_Refresh
 	
-	ScoreBar = $vcon/Bar_Score; ScoreLabelVal = $vcon/Bar_Score/Lbl_ScoreVal; ScoreLabelDesc = $vcon/Bar_Score/Lbl_ScoreDesc
-	LimitBar = $vcon/Bar_Limit; LimitLabelVal = $vcon/Bar_Limit/Lbl_LimitVal; LimitLabelDesc = $vcon/Bar_Limit/Lbl_LimitDesc
+	ScoreBar = $Bar_Score; ScoreLabelVal = $Bar_Score/Lbl_Val; ScoreLabelDesc = $Bar_Score/Lbl_Desc
+	LimitBar = $Bar_Limit; LimitLabelVal = $Bar_Limit/Lbl_Val; LimitLabelDesc = $Bar_Limit/Lbl_Desc
 	
-	Overlay = $OverlayCanvas; ResultLabel = $OverlayCanvas/MarginContainer/Panel/Lbl_Result
-	NextButton = $OverlayCanvas/MarginContainer/Panel/Btn_Next
-	BackButton = $OverlayCanvas/MarginContainer/Panel/Btn_Back
-	RedoButton = $OverlayCanvas/MarginContainer/Panel/Btn_Redo
+	Overlay = $OverlayCanvas; ResultLabel = $OverlayCanvas/Box/Lbl_Result
+	NextButton = $OverlayCanvas/Box/Btn_Next
+	BackButton = $OverlayCanvas/Box/Btn_Back
+	RedoButton = $OverlayCanvas/Box/Btn_Redo
 	
 	RefreshLabel.hide()
 	Overlay.hide()
@@ -113,13 +112,13 @@ func _on_refreshing_board():
 
 func _on_victory():
 	ResultLabel.set_text("Victory!")
+	NextButton.set_disabled(!LevelList.has_next_level(Board.get_level_coor()))
 	Overlay.show()
-	# TODO: disable next button if is last level (has_next_level == false)
 
 func _on_defeat():
 	ResultLabel.set_text("Defeat...")
+	NextButton.set_disabled(true)
 	Overlay.show()
-	# TODO: disable next button
 
 func _on_btn_clear_pressed():
 	Board.soft_clear()

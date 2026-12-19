@@ -1,6 +1,13 @@
 @tool
 extends Control
 
+# TODO: implement bonus points for certain actions:
+# - saw should give +1, +2, +3, etc per block hit
+# - if you get two combos in one swap, there should be bonus
+# - popup numbers indicating score gained
+
+# TODO: after resizing the window, positions are way off track, fix this
+
 var Grid  = preload("res://scripts/board/board_grid.gd" ).new()
 var Logic = preload("res://scripts/board/board_logic.gd").new()
 
@@ -526,7 +533,7 @@ func explode_bomb(gridIndex, width := 3, height := 3):
 
 func add_star_target(starTargets, blockIndex, sec):
 	starTargets.push_back(blockIndex)
-	gBlocks[blockIndex].start_spin()
+	gBlocks[blockIndex].start_spin() # TODO: closing game while star is running causes invalid access here
 	await Globals.async_wait(sec)
 
 func activate_star(gridIndex, targetType, starTargets := []):

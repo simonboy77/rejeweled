@@ -33,18 +33,18 @@ enum TileFlag  { ENHANCED = 0x0001, BOOSTED = 0x0002, DIRTY = 0x0004 }
 
 enum Limit { NONE, MOVES, TIME }
 
-const blockTextureRed    = preload("res://sprites/blocks/basic/red.png")
-const blockTextureGreen  = preload("res://sprites/blocks/basic/green.png")
-const blockTextureBlue   = preload("res://sprites/blocks/basic/blue.png")
-const blockTexturePink   = preload("res://sprites/blocks/basic/pink.png")
-const blockTextureOrange = preload("res://sprites/blocks/basic/orange.png")
+const blockTextureRed:Resource    = preload("res://sprites/blocks/basic/red.png")
+const blockTextureGreen:Resource  = preload("res://sprites/blocks/basic/green.png")
+const blockTextureBlue:Resource   = preload("res://sprites/blocks/basic/blue.png")
+const blockTexturePink:Resource   = preload("res://sprites/blocks/basic/pink.png")
+const blockTextureOrange:Resource = preload("res://sprites/blocks/basic/orange.png")
 
-const blockTextureRainbow = preload("res://sprites/blocks/special/rainbow.png")
-const blockTextureSaw     = preload("res://sprites/blocks/special/saw.png")
-const blockTextureBomb    = preload("res://sprites/blocks/special/bomb.png")
-const blockTextureStar    = preload("res://sprites/blocks/special/star.png")
+const blockTextureRainbow:Resource = preload("res://sprites/blocks/special/rainbow.png")
+const blockTextureSaw:Resource     = preload("res://sprites/blocks/special/saw.png")
+const blockTextureBomb:Resource    = preload("res://sprites/blocks/special/bomb.png")
+const blockTextureStar:Resource    = preload("res://sprites/blocks/special/star.png")
 
-const backTileTexture = preload("res://sprites/blocks/back-tile.png")
+const backTileTexture:Resource = preload("res://sprites/blocks/back-tile.png")
 
 func block_texture_from_type(blockType):
 	match blockType:
@@ -191,5 +191,23 @@ func name_from_direction(direction):
 	
 	return "Unknown"
 
+# general util
 func async_wait(sec):
 	await get_tree().create_timer(sec).timeout
+
+func hex_colour_to_grayscale(hexColour) -> int:
+	var red  = (hexColour >> 24) & 0xFF; var green = (hexColour >> 16) & 0xFF
+	var blue = (hexColour >>  8) & 0xFF; var alpha = (hexColour >>  0) & 0xFF
+	
+	# TODO: try the luminance-based grayscaling
+	var grayVal = round((red + green + blue) / 3)
+	var hexGray = (grayVal << 24) + (grayVal << 16) + (grayVal << 8) + alpha
+	
+	return hexGray
+
+func rect_from_center(center:Vector2, size:Vector2) -> Rect2:
+	var position = center - (size / 2.0)
+	return Rect2(position, size)
+
+func rect_square_from_center(center:Vector2, sideLength:float) -> Rect2:
+	return rect_from_center(center, Vector2(sideLength, sideLength))

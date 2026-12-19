@@ -1,6 +1,6 @@
 extends Node
 
-# NOTE: each screen_ script needs to implement enter and exit
+# NOTE: each screen script needs to implement enter and exit
 const startScreen = Globals.Screen.HOME
 
 var screenNodes: Array[Node] = []

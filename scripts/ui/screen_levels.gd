@@ -16,7 +16,7 @@ func exit():
 	hide()
 
 func load_level_select():
-	var btnGrid = $scroll/grid
+	var btnGrid = $ScrollContainer/GridContainer
 	for child in btnGrid.get_children(): # NOTE: remove all grid children (peacefully)
 		btnGrid.remove_child(child)
 		child.queue_free()

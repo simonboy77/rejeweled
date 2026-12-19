@@ -27,6 +27,7 @@ config/icon="res://images/icon.png"
 [autoload]
 
 Globals="*res://scripts/globals.gd"
+Drawing="*uid://cxi4qsv8161sa"
 LevelUtil="*uid://crrrg0jovckmt"
 LevelList="*res://scripts/level_list.gd"
 
@@ -37,11 +38,12 @@ window/size/viewport_height=2800
 window/size/window_width_override=400
 window/size/window_height_override=800
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep_width"
+window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [gui]
 
+theme/default_theme_scale=2.0
 theme/custom_font="uid://hckrl21wfkx"
 
 [input_devices]
