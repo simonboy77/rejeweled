@@ -161,7 +161,7 @@ var worlds = [
 			basic, basic, bomb,  star,  saw,   saw,   basic, basic,
 			basic, basic, basic, star,  basic, basic, basic, basic,
 			basic, basic, basic, basic, basic, basic, basic, basic,
-			basic, star,  basic, basic, basic, basic, basic, basic,
+			basic, star,  basic, saw,   basic, basic, basic, basic,
 			basic, bomb,  basic, basic, basic, saw,   bomb,  basic,
 			basic, basic, basic, basic, basic, basic, basic, saw,
 		]), 100),
