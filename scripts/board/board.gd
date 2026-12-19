@@ -176,8 +176,9 @@ func set_move_count(moveCount):
 	if gLimitType == Globals.Limit.MOVES: limit_changed.emit()
 
 func increase_move_count(increase):
-	set_move_count(gMoveCount + increase)
-	gScoreBonus = 0 # NOTE: restart the bonus that was building up
+	if increase > 0:
+		set_move_count(gMoveCount + increase)
+		gScoreBonus = 0 # NOTE: restart the bonus that was building up
 
 func increase_score(increase, boardPos:Vector2):
 	if increase > 0:
@@ -519,7 +520,7 @@ func destroy_area(gridCoor, width, height):
 					if block.get_type() == Globals.BLOCK_STAR:
 						activate_star(blockIndex, Globals.BLOCK_BOMB)
 					elif block.is_special():
-						use_special_block(blockIndex, Grid.dir_to_coor(gridCoor, blockCoor))
+						use_special_block(blockIndex, Grid.dir_to_coor(gridCoor, blockCoor), 0)
 					else:
 						increase_score(block.get_score(), Grid.center_pos_from_coor(blockCoor))
 						block.start_clear()
@@ -610,23 +611,26 @@ func activate_star_from_index(gridIndex, targetIndex):
 	var initialTargets = [ targetIndex ];
 	activate_star(gridIndex, targetType, initialTargets)
 
-func use_special_block(blockIndex, direction):
+func use_special_block(blockIndex, direction, moveCost = 1):
 	match gBlocks[blockIndex].get_type():
 		Globals.BLOCK_SAW:
 			if spawn_saw(blockIndex, direction):
 				var block = gBlocks[blockIndex]
 				if block.can_swap():
+					increase_move_count(moveCost)
 					block.clear()
-					increase_move_count(1)
 			else:
 				gBlocks[blockIndex].start_shake()
 		Globals.BLOCK_BOMB:
 			if !Grid.has_next_index(blockIndex, direction) || direction == Globals.DIR_NONE:
+				increase_move_count(moveCost)
 				explode_bomb(blockIndex)
 			else:
+				increase_move_count(moveCost)
 				move_bomb(blockIndex, direction)
 		Globals.BLOCK_STAR:
 			if Grid.has_next_index(blockIndex, direction) && direction != Globals.DIR_NONE:
+				increase_move_count(moveCost)
 				activate_star_from_index(blockIndex, Grid.get_next_index(blockIndex, direction))
 			else:
 				gBlocks[blockIndex].start_shake()
@@ -656,8 +660,8 @@ func try_block_move(blockIndex, direction):
 			comboAfterSwap = Logic.find_combo_at_index_in_overview(swapIndex, blocksOverview)
 		
 		if comboAfterSwap:
-			swap_blocks(blockIndex, swapIndex)
 			increase_move_count(1) # TODO: should combo-less moves also use up a move? as a punishment?
+			swap_blocks(blockIndex, swapIndex)
 		else: # fake move attempt
 			var block = gBlocks[blockIndex]; var blockPos = block.get_position()
 			var swapBlock = gBlocks[swapIndex]; var swapBlockPos = swapBlock.get_position()
@@ -699,7 +703,6 @@ func _input(event):
 			elif is_block_selected():
 				if gBlocks[gSelectedBlock].is_special():
 					use_special_block(gSelectedBlock, Globals.DIR_NONE)
-					increase_move_count(1)
 				elif gBlocks[gSelectedBlock].can_swap():
 					gBlocks[gSelectedBlock].start_shake()
 				
