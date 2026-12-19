@@ -160,11 +160,11 @@ var worlds = [
 			basic, basic, bomb,  rainb, basic, basic, basic, basic,
 			basic, basic, bomb,  star,  saw,   saw,   basic, basic,
 			basic, basic, basic, star,  basic, basic, basic, basic,
-			basic, basic, basic, basic, basic, basic, basic, basic,
+			basic, basic, basic, basic, basic, basic, bomb,  basic,
 			basic, star,  basic, saw,   basic, basic, basic, basic,
 			basic, bomb,  basic, basic, basic, saw,   bomb,  basic,
 			basic, basic, basic, basic, basic, basic, basic, saw,
-		]), 100),
+		]), 10000),
 		
 		Level.new(2, 3, PackedInt32Array([
 			basic, basic,

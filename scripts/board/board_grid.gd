@@ -24,28 +24,28 @@ func index_from_coor(coor):
 	var index = (coor.y * layout.x) + coor.x
 	return index
 
-func coor_from_screen_pos(pos):
+func coor_from_pos(pos):
 	var coor = floor((pos - rect.position) / cellDim)
 	return coor
 
-func index_from_screen_pos(pos):
-	var coor = coor_from_screen_pos(pos)
+func index_from_pos(pos):
+	var coor = coor_from_pos(pos)
 	return index_from_coor(coor)
 
-func screen_pos_from_coor(coor):
+func pos_from_coor(coor):
 	return (rect.position + (coor * cellDim))
 
-func center_screen_pos_from_coor(coor):
-	var screenPos = screen_pos_from_coor(coor)
+func center_pos_from_coor(coor):
+	var screenPos = pos_from_coor(coor)
 	screenPos += cellDim / 2
 	return screenPos
 
-func screen_pos_from_index(index):
+func pos_from_index(index):
 	var coor = coor_from_index(index)
-	return screen_pos_from_coor(coor)
+	return pos_from_coor(coor)
 
-func center_screen_pos_from_index(index):
-	var screenPos = screen_pos_from_index(index)
+func center_pos_from_index(index):
+	var screenPos = pos_from_index(index)
 	screenPos += cellDim / 2
 	return screenPos
 
@@ -183,3 +183,12 @@ func dir_to_coor(fromCoor, toCoor):
 			return horzDir
 	
 	return Globals.DIR_NONE
+
+func get_center_from_combo(combo:Array) -> Vector2:
+	var center = Vector2(0.0, 0.0)
+	for blockIndex in combo:
+		center += center_pos_from_index(blockIndex)
+	
+	center /= combo.size()
+	return center
+	

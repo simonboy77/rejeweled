@@ -1,7 +1,8 @@
 @tool
 extends Control
 
-# TODO: popup numbers indicating score gained
+# TODO: it would be cool if a combo produced an outline for a second or so. should this be above or below
+# the blocks?
 
 var Grid  = preload("res://scripts/board/board_grid.gd" ).new()
 var Logic = preload("res://scripts/board/board_logic.gd").new()
@@ -21,10 +22,12 @@ signal defeat()
 const Z_BLOCK     = 1
 const Z_SAW       = 10
 const Z_EXPLOSION = 20
+const Z_NUMBERS   = 30
 
 var blockScene     = preload("res://scenes/block.tscn")
 var sawScene       = preload("res://scenes/saw.tscn")
 var explosionScene = preload("res://scenes/explosion.tscn")
+var popupTextScene = preload("res://scenes/popup_text.tscn")
 
 var gWorldIndex:int; var gLevelIndex:int
 var gTestLevel:Level = Level.new(0, 0, [])
@@ -111,7 +114,7 @@ func load_level_object(level:Level):
 			var tile = Sprite2D.new();
 			add_child(tile);
 			
-			var gridPos = Grid.center_screen_pos_from_index(gridIndex)
+			var gridPos = Grid.center_pos_from_index(gridIndex)
 			tile.set_position(gridPos); tile.set_centered(true)
 			tile.set_texture(Globals.backTileTexture)
 			
@@ -174,9 +177,14 @@ func set_move_count(moveCount):
 
 func increase_move_count(increase): set_move_count(gMoveCount + increase)
 
-func increase_score(increase):
-	set_score(gScore + increase + gScoreBonus)
-	gScoreBonus += 1
+func increase_score(increase, boardPos:Vector2):
+	if increase > 0:
+		increase += gScoreBonus; gScoreBonus += 1
+		set_score(gScore + increase)
+		
+		var popupText = popupTextScene.instantiate(); add_child(popupText)
+		popupText.set_z_index(Z_NUMBERS)
+		popupText.start(boardPos, Grid.cellDim, "+%d" % increase)
 
 func get_blocks_overview():
 	var blocksOverview = []
@@ -255,8 +263,8 @@ func fill_smart():
 	gCheckBoard = true
 
 func spawn_block(blockIndex):
-	var abovePos = Grid.center_screen_pos_from_index(Grid.get_above_index(blockIndex))
-	var goalPos  = Grid.center_screen_pos_from_index(blockIndex)
+	var abovePos = Grid.center_pos_from_index(Grid.get_above_index(blockIndex))
+	var goalPos  = Grid.center_pos_from_index(blockIndex)
 	
 	var block = gBlocks[blockIndex]
 	block.set_position(abovePos)
@@ -399,7 +407,7 @@ func get_all_combos():
 
 func process_combo(comboBlocks):
 	var score = comboBlocks.size() + (comboBlocks.size() - 3)
-	increase_score(score)
+	increase_score(score, Grid.get_center_from_combo(comboBlocks))
 	
 	if comboBlocks.size() == 4:
 		gBlocks[comboBlocks.pop_at(0)].start_clear(Globals.BLOCK_SAW)
@@ -456,10 +464,10 @@ func move_bomb(blockIndex, direction):
 	move_block(blockIndex, direction)
 
 func swap_blocks(aIndex, bIndex):
-	var aPos = Grid.center_screen_pos_from_index(aIndex)
+	var aPos = Grid.center_pos_from_index(aIndex)
 	var aZ   = gBlocks[aIndex].get_z_index()
 	
-	var bPos = Grid.center_screen_pos_from_index(bIndex)
+	var bPos = Grid.center_pos_from_index(bIndex)
 	var bZ   = gBlocks[bIndex].get_z_index()
 
 	if !gBlocks[aIndex].is_empty():
@@ -489,7 +497,7 @@ func spawn_saw(gridIndex, direction):
 		saw.hit_block.connect(_on_saw_hit_block)
 		saw.stopped.connect(_on_saw_stopped)
 		
-		saw.set_position(Grid.center_screen_pos_from_index(gridIndex))
+		saw.set_position(Grid.center_pos_from_index(gridIndex))
 		saw.set_z_index(Z_SAW)
 		saw.launch(direction, gSawSpeed)
 		
@@ -512,7 +520,7 @@ func destroy_area(gridCoor, width, height):
 					elif block.is_special():
 						use_special_block(blockIndex, Grid.dir_to_coor(gridCoor, blockCoor))
 					else:
-						increase_score(block.get_score())
+						increase_score(block.get_score(), Grid.center_pos_from_coor(blockCoor))
 						block.start_clear()
 
 func explode_bomb(gridIndex, width := 3, height := 3):
@@ -521,10 +529,10 @@ func explode_bomb(gridIndex, width := 3, height := 3):
 	if  bomb.moved.is_connected(_on_bomb_moved):  bomb.moved.disconnect(_on_bomb_moved)
 	if !bomb.moved.is_connected(_on_block_moved): bomb.moved.connect(_on_block_moved)
 	
-	var explosionCoor = Grid.coor_from_screen_pos(bomb.get_position())
+	var explosionCoor = Grid.coor_from_pos(bomb.get_position())
 	destroy_area(explosionCoor, width, height)
 	
-	var explosionCenter = Grid.center_screen_pos_from_coor(explosionCoor)
+	var explosionCenter = Grid.center_pos_from_coor(explosionCoor)
 	var explosionAnim = explosionScene.instantiate()
 	
 	add_child(explosionAnim)
@@ -533,7 +541,7 @@ func explode_bomb(gridIndex, width := 3, height := 3):
 	explosionAnim.set_z_index(Z_EXPLOSION); explosionAnim.set_position(explosionCenter)
 	explosionAnim.play()
 
-func activate_star(gridIndex, targetType, targets := []):
+func activate_star(gridIndex, targetType, initialTargets := []):
 	# NOTE: only allow one star to be active at a time
 	if gStarState != StarState.IDLE: return
 	
@@ -542,10 +550,10 @@ func activate_star(gridIndex, targetType, targets := []):
 	
 	# spin star itself and initial targets
 	var star = gBlocks[gridIndex]; star.start_spin()
-	for blockIndex in targets: gBlocks[blockIndex].start_spin()
-	var activeTargets = targets.duplicate(); targets.clear()
+	for blockIndex in initialTargets: gBlocks[blockIndex].start_spin()
 	
 	# collect targets to be made active
+	var targets = []
 	if Globals.block_is_basic(targetType):
 		for blockIndex in gBlocks.size():
 			if gBlocks[blockIndex].get_type() == targetType:
@@ -568,13 +576,13 @@ func activate_star(gridIndex, targetType, targets := []):
 	else:
 		print("missing star interaction!")
 	
-	var selectTime = Globals.STAR_SELECT_TIME
-	var selectSpeedup = Globals.STAR_SELECT_SPEEDUP
-	
 	# active all targets in order
+	var selectTime = Globals.STAR_SELECT_TIME
+	var activeTargets = []
+	
 	while (gStarState == StarState.ACTIVE) && targets.size():
 		await Globals.async_wait(selectTime)
-		selectTime /= selectSpeedup
+		selectTime /= Globals.STAR_SELECT_SPEEDUP
 		
 		var blockIndex = targets.pop_front()
 		activeTargets.push_back(blockIndex)
@@ -582,19 +590,24 @@ func activate_star(gridIndex, targetType, targets := []):
 	
 	# cleanup and scoring
 	if gStarState == StarState.ACTIVE:
-		await Globals.async_wait(Globals.STAR_POST_SELECT_TIME)
-		star.start_clear(clearType);
+		selectTime = Globals.STAR_SELECT_TIME
 		
 		for blockIndex in activeTargets:
-			increase_score(gBlocks[blockIndex].get_score())
+			await Globals.async_wait(selectTime)
+			selectTime /= Globals.STAR_SELECT_SPEEDUP
+			
+			increase_score(gBlocks[blockIndex].get_score(), Grid.center_pos_from_index(blockIndex))
 			gBlocks[blockIndex].start_clear(clearType)
+		
+		star.start_clear(clearType);
+		for blockIndex in initialTargets: gBlocks[blockIndex].start_clear(clearType)
 	
 	gStarState = StarState.IDLE
 
 func activate_star_from_index(gridIndex, targetIndex):
 	var targetType = gBlocks[targetIndex].get_type()
-	var targets = [ targetIndex ];
-	activate_star(gridIndex, targetType, targets)
+	var initialTargets = [ targetIndex ];
+	activate_star(gridIndex, targetType, initialTargets)
 
 func use_special_block(blockIndex, direction):
 	match gBlocks[blockIndex].get_type():
@@ -679,7 +692,7 @@ func _input(event):
 		if event is InputEventMouseButton:
 			if event.is_pressed():
 				if Grid.contains_pos(event.position):
-					var gridIndex = Grid.index_from_screen_pos(event.position)
+					var gridIndex = Grid.index_from_pos(event.position)
 					if !gBlocks[gridIndex].is_empty():
 						select_block(gridIndex)
 			elif is_block_selected():
@@ -708,7 +721,7 @@ func _process(delta: float) -> void:
 		if !any_specials_running():
 			# NOTE: in this code ordering, blocks can be moved while the board isn't settled
 			if is_block_selected():
-				var centerPos = Grid.center_screen_pos_from_index(gSelectedBlock)
+				var centerPos = Grid.center_pos_from_index(gSelectedBlock)
 				var posDiff = gTouchPos - centerPos
 				
 				if posDiff.x < (-Grid.get_cell_dim().x * 0.75):
@@ -757,7 +770,7 @@ func _on_saw_hit_block(coor, dir) -> void:
 		elif block.get_type() == Globals.BLOCK_STAR:
 			activate_star(blockIndex, Globals.BLOCK_SAW)
 		else:
-			increase_score(gBlocks[blockIndex].get_score())
+			increase_score(gBlocks[blockIndex].get_score(), Grid.center_pos_from_index(blockIndex))
 			gBlocks[blockIndex].start_clear()
 
 func _on_saw_stopped() -> void:

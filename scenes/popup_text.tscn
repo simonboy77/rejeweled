@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://c7uttb0gylaxs"]
+
+[ext_resource type="Script" uid="uid://ekgjuovcylkc" path="res://scripts/ui/popup_text.gd" id="1_4m4vl"]
+
+[node name="Label" type="Label" unique_id=953096767]
+offset_right = 50.0
+offset_bottom = 50.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_override_constants/outline_size = 4
+horizontal_alignment = 1
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 1000
+script = ExtResource("1_4m4vl")

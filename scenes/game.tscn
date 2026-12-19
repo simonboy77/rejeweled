@@ -1447,6 +1447,20 @@ text = "Hallo"
 border = 6
 metadata/_custom_type_script = "uid://coggjwrt7eyf0"
 
+[node name="Label" type="Label" parent="Navigator/Screen_Test" unique_id=1284019267]
+layout_mode = 0
+offset_left = 349.0
+offset_top = 1435.0
+offset_right = 512.0
+offset_bottom = 1632.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_override_constants/outline_size = 10
+text = "test"
+horizontal_alignment = 1
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 200
+
 [connection signal="pressed" from="Navigator/Screen_Home/Btn_Adventure" to="Navigator/Screen_Home" method="start_adventure"]
 [connection signal="pressed" from="Navigator/Screen_Home/Btn_Quit" to="Navigator/Screen_Home" method="quit"]
 [connection signal="pressed" from="Navigator/Screen_Board/Btn_Back" to="Navigator" method="back"]
