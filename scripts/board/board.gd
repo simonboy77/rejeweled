@@ -57,7 +57,7 @@ func reset():
 		gStarState = StarState.STOPPING
 		while gStarState != StarState.IDLE: await Globals.async_wait(0.1)
 	
-	gLevelCoor = LevelList.get_level_coor(0, 0)
+	gLevelCoor = LevelUtil.get_level_coor(0, 0)
 	
 	gCheckBoard = false; gBoardState = BoardState.UNLOADED
 	gTouchPos = Vector2(0.0, 0.0); gSelectedBlock = -1
@@ -154,8 +154,8 @@ func load_level_object(level:Level):
 	level_loaded.emit()
 
 func get_level_coor()   -> Vector2i:      return gLevelCoor
-func get_world_index()  -> int:           return LevelList.get_world_index(gLevelCoor)
-func get_level_index()  -> int:           return LevelList.get_level_index(gLevelCoor)
+func get_world_index()  -> int:           return LevelUtil.get_world_index(gLevelCoor)
+func get_level_index()  -> int:           return LevelUtil.get_level_index(gLevelCoor)
 func get_score()        -> int:           return gScore
 func get_target_score() -> int:           return gScoreTarget
 func get_limit()        -> int:           return gLimit
@@ -172,11 +172,6 @@ func clear_score_bonus(): gScoreBonus = 0
 func set_score(score):
 	gScore = score
 	score_changed.emit(gScore)
-	
-	# NOTE: scoreTarget of 0 means that score is not important
-	if (gScoreTarget > 0) && (gScore >= gScoreTarget):
-		gBoardState = BoardState.VICTORY
-		victory.emit()
 
 func set_move_count(moveCount):
 	gMoveCount = moveCount
@@ -739,16 +734,23 @@ func _process(delta: float) -> void:
 				process_board()
 				gCheckBoard = false
 			elif are_blocks_settled():
-				var moveLimitReached = (gLimitType == Globals.Limit.MOVES) && (get_moves_remaining() <= 0)
-				var timeLimitReached = (gLimitType == Globals.Limit.TIME ) && (get_time_remaining()  <= 0.0)
-				
-				if ((gBoardState == BoardState.PLAYING) && (moveLimitReached || timeLimitReached)):
-					gBoardState = BoardState.DEFEAT
-					defeat.emit()
-				elif Logic.should_refresh():
+				if Logic.should_refresh(): # NOTE: check if board needs to be shuffled
 					clear_score_bonus()
 					refreshing_board.emit(); shuffle()
 					Logic.refresh_executed()
+				elif gBoardState == BoardState.PLAYING: # NOTE: check with win/loss condition
+					var unlimited        = (gLimitType == Globals.Limit.NONE)
+					var moveLimitReached = (gLimitType == Globals.Limit.MOVES) && (get_moves_remaining() <= 0)
+					var timeLimitReached = (gLimitType == Globals.Limit.TIME ) && (get_time_remaining()  <= 0.0)
+					var limitReached     = (moveLimitReached || timeLimitReached)
+					var scoreReached     = (gScore >= gScoreTarget)
+					
+					if scoreReached && (limitReached || unlimited):
+						gBoardState = BoardState.VICTORY
+						victory.emit()
+					elif !scoreReached && limitReached:
+						gBoardState = BoardState.DEFEAT
+						defeat.emit()
 
 func _on_block_cleared(): gCheckBoard = true
 func _on_block_moved():   gCheckBoard = true

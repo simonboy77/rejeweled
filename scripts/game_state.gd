@@ -36,7 +36,7 @@ func clear_persistent_data():
 		worldStates.push_back(worldState)
 
 func clear_non_persistent_data():
-	selectedLevelCoor = LevelList.get_level_coor(DEFAULT_WORLD_INDEX, DEFAULT_LEVEL_INDEX)
+	selectedLevelCoor = LevelUtil.get_level_coor(DEFAULT_WORLD_INDEX, DEFAULT_LEVEL_INDEX)
 
 func load_data():
 	clear_persistent_data()
@@ -51,7 +51,7 @@ func select_level(levelCoor:Vector2i):
 
 func get_level_state(levelCoor:Vector2i) -> LevelState:
 	if LevelList.has_level(levelCoor):
-		var worldIndex = LevelList.get_world_index(levelCoor); var levelIndex = LevelList.get_level_index(levelCoor)
+		var worldIndex = LevelUtil.get_world_index(levelCoor); var levelIndex = LevelUtil.get_level_index(levelCoor)
 		return worldStates[worldIndex].levelStates[levelIndex]
 	
 	return null
@@ -76,9 +76,12 @@ func is_level_beaten(levelCoor:Vector2i) -> bool:
 	var levelState = get_level_state(levelCoor)
 	return false if (levelState == null) else levelState.beaten
 
-func set_level_beaten(levelCoor:Vector2i, beaten:bool) -> void:
+func register_level_result(levelCoor:Vector2i, beaten:bool, score:int) -> void:
 	var levelState = get_level_state(levelCoor)
-	if (levelState != null): levelState.beaten = beaten
+	if levelState != null:
+		levelState.beaten   = (levelState.beaten || beaten)
+		levelState.hiscore  = maxi(levelState.hiscore, score)
+		levelState.attempts += 1
 
 func is_prev_level_beaten(levelCoor:Vector2i) -> bool:
 	# NOTE: returns true on null so that no exception has to be made for the first level

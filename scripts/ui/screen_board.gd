@@ -92,7 +92,7 @@ func _on_level_loaded():
 
 func _on_score_changed(score):
 	ScoreBar.set_value(score)
-	ScoreLabelVal.set_text("%d" % ScoreBar.get_value())
+	ScoreLabelVal.set_text("%d" % score)
 
 func _on_limit_changed():
 	var limitType = Board.get_limit_type()
@@ -109,15 +109,15 @@ func _on_refreshing_board():
 	start_refresh_anim()
 
 func _on_victory():
-	GameState.set_level_beaten(Board.get_level_coor(), true)
-	# TODO: set hiscore if score is highest and increase attempts
+	GameState.register_level_result(Board.get_level_coor(), true, Board.get_score())
 	
 	ResultLabel.set_text("Victory!")
 	NextButton.set_disabled(!LevelList.has_next_level(Board.get_level_coor()))
 	Overlay.show()
 
 func _on_defeat():
-	# TODO: increase attempts
+	GameState.register_level_result(Board.get_level_coor(), false, Board.get_score())
+	
 	ResultLabel.set_text("Defeat...")
 	NextButton.set_disabled(true)
 	Overlay.show()

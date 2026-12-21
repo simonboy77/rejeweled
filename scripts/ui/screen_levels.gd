@@ -28,7 +28,7 @@ func load_level_select():
 	
 	for worldIndex in LevelList.get_world_count():
 		for levelIndex in LevelList.get_level_count(worldIndex):
-			var levelCoor = LevelList.get_level_coor(worldIndex, levelIndex)
+			var levelCoor = LevelUtil.get_level_coor(worldIndex, levelIndex)
 			
 			var levelButton = ReButton.new()
 			levelButton.set_text("%d" % (levelIndex + 1))
@@ -45,5 +45,5 @@ func load_level_select():
 			btnGrid.add_child(levelButton)
 
 func start_level(worldIndex, levelIndex):
-	GameState.select_level(LevelList.get_level_coor(worldIndex, levelIndex))
+	GameState.select_level(LevelUtil.get_level_coor(worldIndex, levelIndex))
 	%Navigator.switch_to(Globals.Screen.BOARD)
