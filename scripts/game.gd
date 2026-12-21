@@ -1,7 +1,7 @@
 extends Node
 
 func _ready() -> void:
-	randomize();
+	randomize()
 
 func _process(_delta) -> void:
 	pass

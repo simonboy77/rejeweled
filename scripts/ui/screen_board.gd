@@ -65,9 +65,7 @@ func load_level():
 
 func load_next_level():
 	if LevelList.has_next_level(Board.get_level_coor()):
-		var nextLevelCoor = LevelList.get_next_level_coor(Board.get_level_coor())
-		GameState.worldIndex = LevelList.get_world_index(nextLevelCoor)
-		GameState.levelIndex = LevelList.get_level_index(nextLevelCoor)
+		GameState.select_level(LevelList.get_next_level_coor(Board.get_level_coor()))
 		load_level()
 
 func _on_level_loaded():
@@ -111,11 +109,15 @@ func _on_refreshing_board():
 	start_refresh_anim()
 
 func _on_victory():
+	GameState.set_level_beaten(Board.get_level_coor(), true)
+	# TODO: set hiscore if score is highest and increase attempts
+	
 	ResultLabel.set_text("Victory!")
 	NextButton.set_disabled(!LevelList.has_next_level(Board.get_level_coor()))
 	Overlay.show()
 
 func _on_defeat():
+	# TODO: increase attempts
 	ResultLabel.set_text("Defeat...")
 	NextButton.set_disabled(true)
 	Overlay.show()

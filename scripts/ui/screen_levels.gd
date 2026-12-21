@@ -28,10 +28,13 @@ func load_level_select():
 	
 	for worldIndex in LevelList.get_world_count():
 		for levelIndex in LevelList.get_level_count(worldIndex):
+			var levelCoor = LevelList.get_level_coor(worldIndex, levelIndex)
+			
 			var levelButton = ReButton.new()
 			levelButton.set_text("%d" % (levelIndex + 1))
+			levelButton.set_disabled(!GameState.is_prev_level_beaten(levelCoor))
 			
-			# TODO: this feels hacky, maybe the forum post will have get some good answers
+			# TODO: this feels hacky (https://forum.godotengine.org/t/does-gridcontainer-separation-not-work-with-expanded-children-that-have-a-custom-maximum-size/148559)
 			levelButton.set_custom_minimum_size(btnSize)
 			levelButton.set_custom_maximum_size(btnSize)
 			
@@ -42,7 +45,5 @@ func load_level_select():
 			btnGrid.add_child(levelButton)
 
 func start_level(worldIndex, levelIndex):
-	GameState.worldIndex = worldIndex
-	GameState.levelIndex = levelIndex
-	
+	GameState.select_level(LevelList.get_level_coor(worldIndex, levelIndex))
 	%Navigator.switch_to(Globals.Screen.BOARD)

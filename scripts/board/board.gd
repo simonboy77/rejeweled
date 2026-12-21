@@ -4,6 +4,11 @@ extends Control
 # TODO: it would be cool if a combo produced an outline for a second or so. should this be above or below
 # the blocks?
 
+# TODO: alternative way of handling star (would require setting up the tiles):
+# - instead of spinning selected blocks, it lights up selected tiles
+# - blocks can keep falling and processing while the tiles are highlighted, but no moves can be made
+# - once the board is filled and settled, the blocks on the selected tiles pop
+
 var Grid  = preload("res://scripts/board/board_grid.gd" ).new()
 var Logic = preload("res://scripts/board/board_logic.gd").new()
 
@@ -29,7 +34,7 @@ var sawScene       = preload("res://scenes/saw.tscn")
 var explosionScene = preload("res://scenes/explosion.tscn")
 var popupTextScene = preload("res://scenes/popup_text.tscn")
 
-var gWorldIndex:int; var gLevelIndex:int
+var gLevelCoor:Vector2i
 var gTestLevel:Level = Level.new(0, 0, [])
 
 var gCheckBoard:bool;  var gBoardState:BoardState
@@ -52,7 +57,7 @@ func reset():
 		gStarState = StarState.STOPPING
 		while gStarState != StarState.IDLE: await Globals.async_wait(0.1)
 	
-	gWorldIndex = 0; gLevelIndex = 0
+	gLevelCoor = LevelList.get_level_coor(0, 0)
 	
 	gCheckBoard = false; gBoardState = BoardState.UNLOADED
 	gTouchPos = Vector2(0.0, 0.0); gSelectedBlock = -1
@@ -84,18 +89,18 @@ func _draw():
 		load_level_object(gTestLevel)
 
 func load_level_from_state():
-	load_level_index(GameState.worldIndex, GameState.levelIndex)
+	load_level_coor(GameState.selectedLevelCoor)
 
-func load_level_index(worldIndex:int, levelIndex:int):
-	gWorldIndex = worldIndex; gLevelIndex = levelIndex
-	load_level_object(LevelList.get_level(LevelList.get_level_coor(worldIndex, levelIndex)))
+func load_level_coor(levelCoor:Vector2i):
+	gLevelCoor = levelCoor
+	load_level_object(LevelList.get_level(levelCoor))
 
 func load_level_object(level:Level):
-	# NOTE: reset() clears the world/levelIndex and because I want to keep allowing testLevels to be
-	# loaded from Level object, this is the work-around
-	var worldIndex = gWorldIndex; var levelIndex = gLevelIndex
+	# NOTE: reset() clears the levelCoor and because I want to keep allowing testLevels to be
+	# loaded from Level objects, this is the work-around
+	var levelCoor = gLevelCoor
 	reset()
-	gWorldIndex = worldIndex; gLevelIndex = levelIndex
+	gLevelCoor = levelCoor
 	
 	Grid.arrange(level.dim, get_rect())
 	gBlockSpeed = Grid.get_cell_dim().x * Globals.BLOCK_TILES_PER_SECOND
@@ -148,9 +153,9 @@ func load_level_object(level:Level):
 	
 	level_loaded.emit()
 
-func get_level_coor()   -> Vector2i:      return LevelList.get_level_coor(gWorldIndex, gLevelIndex)
-func get_world_index()  -> int:           return gWorldIndex
-func get_level_index()  -> int:           return gLevelIndex
+func get_level_coor()   -> Vector2i:      return gLevelCoor
+func get_world_index()  -> int:           return LevelList.get_world_index(gLevelCoor)
+func get_level_index()  -> int:           return LevelList.get_level_index(gLevelCoor)
 func get_score()        -> int:           return gScore
 func get_target_score() -> int:           return gScoreTarget
 func get_limit()        -> int:           return gLimit
@@ -161,6 +166,8 @@ func get_moves_remaining() -> int:
 
 func get_time_remaining() -> float:
 	return max(0.0, gLimit - gPlayTime ) if (gLimitType == Globals.Limit.TIME ) else 0.0
+
+func clear_score_bonus(): gScoreBonus = 0
 
 func set_score(score):
 	gScore = score
@@ -178,7 +185,7 @@ func set_move_count(moveCount):
 func increase_move_count(increase):
 	if increase > 0:
 		set_move_count(gMoveCount + increase)
-		gScoreBonus = 0 # NOTE: restart the bonus that was building up
+		clear_score_bonus()
 
 func increase_score(increase, boardPos:Vector2):
 	if increase > 0:
@@ -226,17 +233,6 @@ func are_blocks_settled():
 	
 	return true
 
-func clear():
-	set_score(0)
-	set_move_count(0)
-	
-	for gridIndex in Grid.get_count():
-		gBlocks[gridIndex].clear()
-
-func soft_clear():
-	for gridIndex in Grid.get_count():
-		gBlocks[gridIndex].start_clear()
-
 func shuffle():
 	for block in gBlocks:
 		if block.is_basic():
@@ -259,7 +255,9 @@ func fill_block_smart(blockIndex):
 	gBlocks[blockIndex].random_type(blackList, 0.0)
 
 func fill_smart():
-	clear()
+	for gridIndex in Grid.get_count():
+		gBlocks[gridIndex].clear()
+
 	for blockIndex in gBlocks.size():
 		fill_block_smart(blockIndex)
 	
@@ -748,6 +746,7 @@ func _process(delta: float) -> void:
 					gBoardState = BoardState.DEFEAT
 					defeat.emit()
 				elif Logic.should_refresh():
+					clear_score_bonus()
 					refreshing_board.emit(); shuffle()
 					Logic.refresh_executed()
 
