@@ -6,7 +6,7 @@ extends Node
 # TODO: function that returns a moveLimit from a given score and average points per move
 # TODO: function that returns a timeLimit from a given score, average PPM and average time between moves
 
-func get_level_coor(worldIndex:int, levelIndex:int): return Vector2i(worldIndex, levelIndex)
+func level_coor(worldIndex:int, levelIndex:int): return Vector2i(worldIndex, levelIndex)
 func get_world_index(levelCoor:Vector2i): return levelCoor.x
 func get_level_index(levelCoor:Vector2i): return levelCoor.y
 

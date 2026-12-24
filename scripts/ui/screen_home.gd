@@ -9,8 +9,12 @@ func enter():
 func exit():
 	hide()
 
-func start_adventure():
+func open_adventure():
+	GameState.set_adventure_mode()
 	%Navigator.switch_to(Globals.Screen.LEVELS)
+
+func open_options():
+	%Navigator.switch_to(Globals.Screen.OPTIONS)
 
 func quit():
 	get_tree().quit()

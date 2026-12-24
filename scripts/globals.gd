@@ -2,8 +2,8 @@
 @tool
 extends Node
 
-# TODO: Settings, AdventureShop, Roguelike, Credits
-enum Screen { HOME, BOARD, LEVELS, TEST }
+enum GameMode { NONE, ADVENTURE, ROGUELIKE, TEST }
+enum Screen   { HOME, BOARD, LEVELS, OPTIONS, TEST } # TODO: AdventureShop, Roguelike, Credits
 
 const REFRESH_ANIM_TIME = 0.6
 const CELL_DIM = Vector2i(170, 170) # IMPORTANT

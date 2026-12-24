@@ -34,6 +34,9 @@ const colourTextDisabled = 0xC0C0C0FF
 var textNode:Label = null
 
 func _ready() -> void:
+	for child in get_children(): # NOTE: remove all children (peacefully)
+		remove_child(child); child.queue_free()
+	
 	textNode = Label.new()
 	textNode.set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER)
 	textNode.set_vertical_alignment(VERTICAL_ALIGNMENT_CENTER)

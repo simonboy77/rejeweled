@@ -26,24 +26,30 @@ func load_level_select():
 	var btnWidth = (gridWidth - gridSpacing) / btnGrid.get_columns()
 	var btnSize = Vector2(btnWidth, btnWidth) # buttons are square, based on width
 	
-	for worldIndex in LevelList.get_world_count():
-		for levelIndex in LevelList.get_level_count(worldIndex):
-			var levelCoor = LevelUtil.get_level_coor(worldIndex, levelIndex)
-			
-			var levelButton = ReButton.new()
-			levelButton.set_text("%d" % (levelIndex + 1))
-			levelButton.set_disabled(!GameState.is_prev_level_beaten(levelCoor))
-			
-			# TODO: this feels hacky (https://forum.godotengine.org/t/does-gridcontainer-separation-not-work-with-expanded-children-that-have-a-custom-maximum-size/148559)
-			levelButton.set_custom_minimum_size(btnSize)
-			levelButton.set_custom_maximum_size(btnSize)
-			
-			levelButton.set_h_size_flags(SIZE_EXPAND_FILL)
-			levelButton.set_v_size_flags(SIZE_EXPAND_FILL)
-			
-			levelButton.pressed.connect(start_level.bind(worldIndex, levelIndex))
-			btnGrid.add_child(levelButton)
+	var baseButton = ReButton.new()
+	# NOTE: setting custom minimum size feels hacky but I've asked on the forums
+	# https://forum.godotengine.org/t/does-gridcontainer-separation-not-work-with-expanded-children-that-have-a-custom-maximum-size/148559
+	baseButton.set_custom_minimum_size(btnSize)
+	baseButton.set_custom_maximum_size(btnSize)
+	
+	baseButton.set_h_size_flags(SIZE_EXPAND_FILL)
+	baseButton.set_v_size_flags(SIZE_EXPAND_FILL)
+	
+	$Lbl_World.set_text(GameState.get_world_name())
+	for levelIndex in GameState.get_level_count():
+		var levelCoor = LevelUtil.level_coor(GameState.get_world_index(), levelIndex)
+		var levelEnabled = GameState.is_level_unlocked(levelCoor)
+		
+		var levelButton = baseButton.duplicate()
+		levelButton.set_text("%d" % (levelIndex + 1))
+		levelButton.set_disabled(!levelEnabled)
+		levelButton.pressed.connect(start_level.bind(levelCoor))
+		
+		btnGrid.add_child(levelButton)
+	
+	# NOTE: we don't need this anymore, RIP
+	baseButton.queue_free()
 
-func start_level(worldIndex, levelIndex):
-	GameState.select_level(LevelUtil.get_level_coor(worldIndex, levelIndex))
+func start_level(levelCoor:Vector2i):
+	GameState.select_level(levelCoor)
 	%Navigator.switch_to(Globals.Screen.BOARD)

@@ -1,5 +1,7 @@
 extends Control
 
+# TODO: make a separate scene for the level result overlay
+
 var refreshAnim = false;
 var refreshAnimTime = 0.0
 
@@ -52,24 +54,23 @@ func enter():
 	
 	# NOTE: let container layout build-up first so the board get's loaded with the correct rect
 	await get_tree().process_frame
-	load_level()
+	load_current_level()
 
 func exit():
 	Overlay.hide()
 	Board.reset()
 	hide()
 
-func load_level():
+func load_current_level():
 	Overlay.hide()
-	Board.load_level_from_state()
+	Board.load_level_object(GameState.get_level())
 
 func load_next_level():
-	if LevelList.has_next_level(Board.get_level_coor()):
-		GameState.select_level(LevelList.get_next_level_coor(Board.get_level_coor()))
-		load_level()
+	if GameState.select_next_level():
+		load_current_level()
 
 func _on_level_loaded():
-	LevelLabel.set_text("Level %d-%d" % [ Board.get_world_index() + 1, Board.get_level_index() + 1 ])
+	LevelLabel.set_text(GameState.get_level_name())
 	
 	ScoreBar.set_max(Board.get_target_score()); ScoreBar.set_value(Board.get_score())
 	ScoreLabelVal.set_text("%d" % ScoreBar.get_value())
@@ -109,24 +110,18 @@ func _on_refreshing_board():
 	start_refresh_anim()
 
 func _on_victory():
-	GameState.register_level_result(Board.get_level_coor(), true, Board.get_score())
+	GameState.register_level_result(true, Board.get_score())
 	
 	ResultLabel.set_text("Victory!")
-	NextButton.set_disabled(!LevelList.has_next_level(Board.get_level_coor()))
+	NextButton.set_disabled(!GameState.has_next_level()) # TODO: set text to "Next World" when appropriate
 	Overlay.show()
 
 func _on_defeat():
-	GameState.register_level_result(Board.get_level_coor(), false, Board.get_score())
+	GameState.register_level_result(false, Board.get_score())
 	
 	ResultLabel.set_text("Defeat...")
 	NextButton.set_disabled(true)
 	Overlay.show()
-
-func _on_btn_clear_pressed():
-	Board.soft_clear()
-
-func _on_btn_shuffle_pressed():
-	Board.shuffle()
 
 func _process(delta) -> void:
 	progress_refresh_anim(delta)

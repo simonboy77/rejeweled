@@ -29,7 +29,6 @@ config/icon="res://images/icon.png"
 Globals="*res://scripts/globals.gd"
 Drawing="*uid://cxi4qsv8161sa"
 LevelUtil="*uid://crrrg0jovckmt"
-LevelList="*res://scripts/level_list.gd"
 GameState="*uid://c603k4ffb2t0e"
 
 [display]

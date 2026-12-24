@@ -1,8 +1,8 @@
 extends Node
 
-# NOTE: each screen script needs to implement enter and exit
 const startScreen = Globals.Screen.HOME
 
+# NOTE: each screen script needs to implement enter and exit
 var screenNodes: Array[Node] = []
 var screenTree:  Array[Globals.Screen] = [ startScreen ]
 
@@ -14,13 +14,14 @@ func _ready() -> void:
 	screenNodes[Globals.Screen.HOME   ] = $Screen_Home
 	screenNodes[Globals.Screen.BOARD  ] = $Screen_Board
 	screenNodes[Globals.Screen.LEVELS ] = $Screen_Levels
+	screenNodes[Globals.Screen.OPTIONS] = $Screen_Options
 	screenNodes[Globals.Screen.TEST   ] = $Screen_Test
 	
 	for screenIndex in screenNodes.size():
-		if screenIndex == startScreen:
-			screenNodes[screenIndex].show()
-		else:
-			screenNodes[screenIndex].hide()
+		if screenIndex != startScreen:
+			screenNodes[screenIndex].exit()
+	
+	screenNodes[startScreen].enter()
 
 func get_current_screen_id():    return screenTree[max((screenTree.size() - 1), 0)]
 func get_current_screen_node():  return screenNodes[get_current_screen_id()]

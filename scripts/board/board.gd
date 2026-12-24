@@ -34,8 +34,7 @@ var sawScene       = preload("res://scenes/saw.tscn")
 var explosionScene = preload("res://scenes/explosion.tscn")
 var popupTextScene = preload("res://scenes/popup_text.tscn")
 
-var gLevelCoor:Vector2i
-var gTestLevel:Level = Level.new(0, 0, [])
+var gDummyLevel:Level = Level.new(0, 0, [])
 
 var gCheckBoard:bool;  var gBoardState:BoardState
 var gTouchPos:Vector2; var gSelectedBlock:int;
@@ -56,8 +55,6 @@ func reset():
 	if (gStarState == StarState.ACTIVE) || (gStarState == StarState.STOPPING):
 		gStarState = StarState.STOPPING
 		while gStarState != StarState.IDLE: await Globals.async_wait(0.1)
-	
-	gLevelCoor = LevelUtil.get_level_coor(0, 0)
 	
 	gCheckBoard = false; gBoardState = BoardState.UNLOADED
 	gTouchPos = Vector2(0.0, 0.0); gSelectedBlock = -1
@@ -82,25 +79,14 @@ func _ready():
 	
 	if Engine.is_editor_hint(): # NOTE: generate test level
 		var packedCell = LevelUtil.pack_entry(Globals.BLOCK_EMPTY, 0, 0)
-		LevelUtil.fill(gTestLevel, packedCell, 6, 6)
+		LevelUtil.fill(gDummyLevel, packedCell, 6, 6)
 
 func _draw():
 	if Engine.is_editor_hint(): # NOTE: draw test level for UI design purposes
-		load_level_object(gTestLevel)
-
-func load_level_from_state():
-	load_level_coor(GameState.selectedLevelCoor)
-
-func load_level_coor(levelCoor:Vector2i):
-	gLevelCoor = levelCoor
-	load_level_object(LevelList.get_level(levelCoor))
+		load_level_object(gDummyLevel)
 
 func load_level_object(level:Level):
-	# NOTE: reset() clears the levelCoor and because I want to keep allowing testLevels to be
-	# loaded from Level objects, this is the work-around
-	var levelCoor = gLevelCoor
 	reset()
-	gLevelCoor = levelCoor
 	
 	Grid.arrange(level.dim, get_rect())
 	gBlockSpeed = Grid.get_cell_dim().x * Globals.BLOCK_TILES_PER_SECOND
@@ -153,9 +139,6 @@ func load_level_object(level:Level):
 	
 	level_loaded.emit()
 
-func get_level_coor()   -> Vector2i:      return gLevelCoor
-func get_world_index()  -> int:           return LevelUtil.get_world_index(gLevelCoor)
-func get_level_index()  -> int:           return LevelUtil.get_level_index(gLevelCoor)
 func get_score()        -> int:           return gScore
 func get_target_score() -> int:           return gScoreTarget
 func get_limit()        -> int:           return gLimit
@@ -721,36 +704,39 @@ func _process(delta: float) -> void:
 				var centerPos = Grid.center_pos_from_index(gSelectedBlock)
 				var posDiff = gTouchPos - centerPos
 				
-				if posDiff.x < (-Grid.get_cell_dim().x * 0.75):
+				if   posDiff.x < (-Grid.get_cell_dim().x * 0.75):
 					try_block_move(gSelectedBlock, Globals.DIR_LEFT); deselect_block()
-				elif posDiff.x > (Grid.get_cell_dim().x * 0.75):
+				elif posDiff.x > ( Grid.get_cell_dim().x * 0.75):
 					try_block_move(gSelectedBlock, Globals.DIR_RIGHT); deselect_block()
 				elif posDiff.y < (-Grid.get_cell_dim().y * 0.75):
 					try_block_move(gSelectedBlock, Globals.DIR_ABOVE); deselect_block()
-				elif posDiff.y > (Grid.get_cell_dim().y * 0.75):
+				elif posDiff.y > ( Grid.get_cell_dim().y * 0.75):
 					try_block_move(gSelectedBlock, Globals.DIR_BELOW); deselect_block()
 			
-			if gCheckBoard:
-				process_board()
-				gCheckBoard = false
-			elif are_blocks_settled():
-				if Logic.should_refresh(): # NOTE: check if board needs to be shuffled
-					clear_score_bonus()
-					refreshing_board.emit(); shuffle()
-					Logic.refresh_executed()
-				elif gBoardState == BoardState.PLAYING: # NOTE: check with win/loss condition
-					var unlimited        = (gLimitType == Globals.Limit.NONE)
-					var moveLimitReached = (gLimitType == Globals.Limit.MOVES) && (get_moves_remaining() <= 0)
-					var timeLimitReached = (gLimitType == Globals.Limit.TIME ) && (get_time_remaining()  <= 0.0)
-					var limitReached     = (moveLimitReached || timeLimitReached)
-					var scoreReached     = (gScore >= gScoreTarget)
-					
-					if scoreReached && (limitReached || unlimited):
-						gBoardState = BoardState.VICTORY
-						victory.emit()
-					elif !scoreReached && limitReached:
-						gBoardState = BoardState.DEFEAT
-						defeat.emit()
+			# TODO: create better solution for handling try_block_move() function activating specials
+			if !any_specials_running():
+				if gCheckBoard:
+					process_board()
+					gCheckBoard = false
+				elif are_blocks_settled():
+					if Logic.should_refresh(): # NOTE: check if board needs to be shuffled
+						clear_score_bonus()
+						refreshing_board.emit(); shuffle()
+						Logic.refresh_executed()
+					elif gBoardState == BoardState.PLAYING: # NOTE: check win/loss condition
+						# TODO: if starting a star on the last move, it does not seem to get played out. FIX
+						var unlimited        = (gLimitType == Globals.Limit.NONE)
+						var moveLimitReached = (gLimitType == Globals.Limit.MOVES) && (get_moves_remaining() <= 0)
+						var timeLimitReached = (gLimitType == Globals.Limit.TIME ) && (get_time_remaining()  <= 0.0)
+						var limitReached     = (moveLimitReached || timeLimitReached)
+						var scoreReached     = (gScore >= gScoreTarget)
+						
+						if scoreReached && (limitReached || unlimited):
+							gBoardState = BoardState.VICTORY
+							victory.emit()
+						elif !scoreReached && limitReached:
+							gBoardState = BoardState.DEFEAT
+							defeat.emit()
 
 func _on_block_cleared(): gCheckBoard = true
 func _on_block_moved():   gCheckBoard = true
