@@ -183,12 +183,17 @@ var testWorld = [
 	]), 10, 20, Globals.Limit.MOVES),
 	
 	Level.new(6, 6, PackedInt32Array([
-		basic, basic, basic, basic, basic, basic,
-		basic, basic, basic, basic, basic, basic,
-		basic, basic, basic, basic, basic, basic,
-		basic, basic, basic, basic, basic, basic,
-		basic, basic, basic, basic, basic, basic,
-		basic, basic, basic, basic, basic, star,
+		saw,   saw,   basic, basic, basic, basic,
+		saw,   star,  basic, basic, basic, basic,
+		saw,   basic, basic, basic, basic, basic,
+		saw,   basic, basic, basic, basic, basic,
+		saw,   basic, basic, basic, basic, basic,
+		saw,   basic, basic, basic, basic, basic,
+	]), 100, 2, Globals.Limit.MOVES),
+	
+	Level.new(6, 2, PackedInt32Array([
+		saw,   star,  basic, basic, basic, saw,
+		saw,   basic, basic, basic, basic, basic,
 	]), 100, 2, Globals.Limit.MOVES),
 	
 	Level.new(8, 8, PackedInt32Array([

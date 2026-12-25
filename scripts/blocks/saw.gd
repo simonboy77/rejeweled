@@ -1,10 +1,10 @@
+@tool
 extends Node2D
 
 signal hit_block(coor, dir)
 signal stopped()
 
-var sprite = null
-var Grid   = null
+var sprite = null; var Grid = null
 
 var moving:bool; var moveSpeed:int; var moveDirection:int
 var moveTargets:Array
@@ -52,9 +52,9 @@ func launch(direction, speed):
 	else:
 		stop()
 
-func _physics_process(delta):
+func _process(delta):
 	if moving:
-		sprite.rotate(delta * 10.0)
+		sprite.rotate(delta * Globals.ROTATION_SPEED)
 		set_position(get_position().move_toward(moveTargets[0], moveSpeed * delta))
 		if get_position() == moveTargets[0]:
 			hit_block.emit(Grid.coor_from_pos(moveTargets[0]), moveDirection)

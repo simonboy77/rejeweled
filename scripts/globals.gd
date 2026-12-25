@@ -9,8 +9,9 @@ const REFRESH_ANIM_TIME = 0.6
 const CELL_DIM = Vector2i(170, 170) # IMPORTANT
 
 # if these are multiples of each other, shit lines up nice
-const BLOCK_TILES_PER_SECOND = 10; const SAW_TILES_PER_SECOND = 12
+const BLOCK_TILES_PER_SECOND = 10; const SAW_TILES_PER_SECOND = 12; const STAR_TILES_PER_SECOND = 30
 const BLOCK_CLEAR_TIME = 0.2; const BLOCK_SPAWN_TIME = 0.1; const BLOCK_SHAKE_TIME = 0.2
+const ROTATION_SPEED = 10.0
 
 const BLOCK_GAP = 0; const BLOCK_EMPTY  = 1; const BLOCK_RANDOM = 2
 
@@ -19,8 +20,8 @@ const BLOCK_PINK = 13; const BLOCK_ORANGE = 14
 const basicBlockTypes = [ BLOCK_RED, BLOCK_GREEN, BLOCK_BLUE, BLOCK_PINK, BLOCK_ORANGE ]
 
 const BLOCK_RAINBOW = 20; const BLOCK_SAW = 21; const BLOCK_BOMB = 22; const BLOCK_STAR = 23
-const RAINBOW_CHANCE = 0.01; const STAR_TRANSFORM_RATE = 0.1
-const STAR_SELECT_TIME = 0.2; const STAR_SELECT_SPEEDUP = 1.2; const STAR_POST_SELECT_TIME = 0.7
+const RAINBOW_CHANCE   = 0.01; const STAR_TRANSFORM_RATE = 0.15
+const STAR_SPEEDUP = 1.05; const STAR_LINGER = 1.0; const STAR_CLEAR_SPEED = 0.05; const STAR_IDLE_TIME = 0.01
 
 const BLOCK_WALL = 30; const BLOCK_SLOT = 31
 

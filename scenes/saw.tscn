@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://0w0uexpq5816" path="res://scripts/blocks/saw.gd" id="1_kj7tb"]
 
-[node name="Saw" type="Node2D"]
+[node name="Saw" type="Node2D" unique_id=621022451]
 script = ExtResource("1_kj7tb")
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1860344183]

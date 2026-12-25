@@ -13,18 +13,21 @@ var moveTargets = []; var moveTargetZ = 0
 var clearing = false; var clearTime = 0.0
 var postClearType = Globals.BLOCK_EMPTY
 
-var spawning = false; var spawnTime = 0.0
-var shaking = false; var shakeTime = 0.0
-var spinning = false
+var spawning  = false; var spawnTime = 0.0
+var shaking   = false; var shakeTime = 0.0
+var suspended = false; var spinning = false
 
 func _ready():
 	sprite = $Sprite
 	set_type(Globals.BLOCK_EMPTY)
 
-func is_moving():   return moving
-func is_clearing(): return clearing
-func is_spawning(): return spawning
-func is_busy():     return (is_moving() || is_clearing() || is_spawning())
+func is_moving():    return moving
+func is_clearing():  return clearing
+func is_spawning():  return spawning
+func is_suspended(): return suspended
+
+func is_busy():
+	return (is_moving() || is_clearing() || is_spawning() || is_suspended())
 
 func is_gap():     return Globals.block_is_gap(type)
 func is_empty():   return Globals.block_is_empty(type)
@@ -46,27 +49,27 @@ func get_score():
 func random_type(blackList = [], rainbowChance = 0.0):
 	set_type(Globals.get_random_block(blackList, rainbowChance))
 
-func start_moves(targets, z, speed):
-	moveTargets.clear()
-	moveTargets = targets
-	moveTargetZ = z
-	moveSpeed = speed
+func start_moves(targets:Array[Vector2], targetZ:int, speed:float):
+	moveTargets.clear();   moveTargets = targets
+	moveTargetZ = targetZ; moveSpeed   = speed
 	moving = true
 
-func start_move(target, z, speed):
-	var targets = []; targets.push_back(target)
-	start_moves(targets, z, speed)
+func start_move(target:Vector2, targetZ:int, speed:float):
+	var targets:Array[Vector2] = []; targets.push_back(target)
+	start_moves(targets, targetZ, speed)
 
-func start_clear(postType := Globals.BLOCK_EMPTY):
+func clear_smooth(postType := Globals.BLOCK_EMPTY):
 	clearing = true; clearTime = 0.0
 	sprite.set_scale(Vector2(1.2, 1.2))
 	start_spin()
 	postClearType = postType
 
-func clear(newType := Globals.BLOCK_EMPTY):
+func clear_instant(newType := Globals.BLOCK_EMPTY):
 	set_type(newType)
 	stop_spin()
-	clearing = false
+	
+	clearing  = false
+	suspended = false
 	
 	if newType == Globals.BLOCK_EMPTY:
 		sprite.set_scale(Vector2(1.0, 1.0))
@@ -80,15 +83,16 @@ func start_spawn():
 func start_shake():
 	shaking = true; shakeTime = 0.0
 
-func start_spin():
-	spinning = true
+func suspend_for_star():
+	suspend()
+	start_spin()
 
-func stop_spin():
-	sprite.set_rotation(0)
-	spinning = false
+func suspend():    suspended = true
+func start_spin(): spinning = true
+func stop_spin():  sprite.set_rotation(0); spinning = false
 
 func progress_move(delta):
-	if moving: # TODO: what about move_toward overshoot?
+	if moving:
 		set_position(get_position().move_toward(moveTargets[0], moveSpeed * delta))
 		if get_position() == moveTargets[0]:
 			moveTargets.remove_at(0)
@@ -101,7 +105,7 @@ func progress_clear(delta):
 		clearTime = clamp(clearTime + delta, 0.0, Globals.BLOCK_CLEAR_TIME)
 		sprite.set_scale(Vector2(1.2, 1.2).lerp(Vector2(0.0, 0.0), clearTime / Globals.BLOCK_CLEAR_TIME))
 		if clearTime >= Globals.BLOCK_CLEAR_TIME:
-			clear(postClearType)
+			clear_instant(postClearType)
 			cleared.emit()
 
 func progress_spawn(delta):
@@ -122,8 +126,7 @@ func progress_shake(delta):
 
 func progress_spin(delta):
 	if spinning:
-		var radian = sprite.get_rotation()
-		sprite.set_rotation(radian + (delta * 10.0))
+		sprite.rotate(delta * Globals.ROTATION_SPEED)
 
 func progress(delta): #NOTE: should be called by parent
 	progress_move(delta)

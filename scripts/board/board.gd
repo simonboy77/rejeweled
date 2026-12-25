@@ -9,11 +9,14 @@ extends Control
 # - blocks can keep falling and processing while the tiles are highlighted, but no moves can be made
 # - once the board is filled and settled, the blocks on the selected tiles pop
 
+# TODO: see if more code can be moved to BoardLogic
+# TODO: better handling of when Board is allowed to do what. like input_allowed and specials and stuff
+
 var Grid  = preload("res://scripts/board/board_grid.gd" ).new()
 var Logic = preload("res://scripts/board/board_logic.gd").new()
 
 enum BoardState { UNLOADED, PLAYING, VICTORY, DEFEAT }
-enum StarState  { IDLE, ACTIVE, STOPPING }
+enum StarState  { IDLE, WAITING, TARGETING, CLEARING }
 
 signal level_loaded()
 signal refreshing_board()
@@ -24,27 +27,31 @@ signal limit_changed()
 signal victory()
 signal defeat()
 
-const Z_BLOCK     = 1
-const Z_SAW       = 10
-const Z_EXPLOSION = 20
-const Z_NUMBERS   = 30
+const Z_BLOCK             = 1
+const Z_BLOCK_SWAP_TARGET = 2
+const Z_BLOCK_SWAP_SOURCE = 3
+const Z_SAW               = 6
+const Z_EXPLOSION         = 7
+const Z_STAR              = 8
+const Z_NUMBERS           = 9
 
 var blockScene     = preload("res://scenes/block.tscn")
 var sawScene       = preload("res://scenes/saw.tscn")
+var starScene      = preload("res://scenes/star.tscn")
 var explosionScene = preload("res://scenes/explosion.tscn")
 var popupTextScene = preload("res://scenes/popup_text.tscn")
 
 var gDummyLevel:Level = Level.new(0, 0, [])
 
-var gCheckBoard:bool;  var gBoardState:BoardState
-var gTouchPos:Vector2; var gSelectedBlock:int;
+var gCheckBoard:bool; var gBoardState:BoardState
+var gSelectedBlock:int;
 
 var gBlocks:Array[Node]
 var gBlockPaths:Array[Array]       # shortest path to the top of the board for each block
 var gBlocksByPathLength:Array[int] # blockIndexes sorted from longest path to shortest path
 
-var gSawCount:int;     var gStarState:StarState
-var gBlockSpeed:float; var gSawSpeed:float
+var gSawCount:int;     var gStarState:StarState; var gStopStar:bool
+var gBlockSpeed:float; var gSawSpeed:float;      var gStarSpeed:float
 
 var gScore:int;     var gScoreTarget:int; var gScoreBonus:int
 var gMoveCount:int; var gPlayTime:float
@@ -52,22 +59,24 @@ var gLimit:int;     var gLimitType:Globals.Limit
 
 func reset():
 	# NOTE: before we reset the board, if a star is active we tell it to stop and then wait
-	if (gStarState == StarState.ACTIVE) || (gStarState == StarState.STOPPING):
-		gStarState = StarState.STOPPING
+	if gStarState != StarState.IDLE:
+		gStopStar = true
 		while gStarState != StarState.IDLE: await Globals.async_wait(0.1)
 	
+	gStopStar = false
+	
 	gCheckBoard = false; gBoardState = BoardState.UNLOADED
-	gTouchPos = Vector2(0.0, 0.0); gSelectedBlock = -1
+	gSelectedBlock = -1
 	
 	gBlocks.clear()
 	gBlockPaths.clear(); gBlocksByPathLength.clear()
 	
 	gSawCount   = 0;
-	gBlockSpeed = 0.0; gSawSpeed  = 0.0
+	gBlockSpeed = 0.0; gSawSpeed  = 0.0; gStarSpeed = 0.0
 	
 	gScore     = 0; gScoreTarget = 0; gScoreBonus = 0
 	gMoveCount = 0; gPlayTime    = 0.0;
-	gLimit     = 0; gLimitType   = Globals.Limit.MOVES
+	gLimit     = 0; gLimitType   = Globals.Limit.NONE
 	
 	for child in get_children():
 		remove_child(child)
@@ -75,7 +84,7 @@ func reset():
 
 func _ready():
 	Logic.assign_grid_instance(Grid)
-	reset()
+	await reset()
 	
 	if Engine.is_editor_hint(): # NOTE: generate test level
 		var packedCell = LevelUtil.pack_entry(Globals.BLOCK_EMPTY, 0, 0)
@@ -86,11 +95,12 @@ func _draw():
 		load_level_object(gDummyLevel)
 
 func load_level_object(level:Level):
-	reset()
+	await reset()
 	
 	Grid.arrange(level.dim, get_rect())
 	gBlockSpeed = Grid.get_cell_dim().x * Globals.BLOCK_TILES_PER_SECOND
-	gSawSpeed = Grid.get_cell_dim().x * Globals.SAW_TILES_PER_SECOND
+	gSawSpeed   = Grid.get_cell_dim().x * Globals.SAW_TILES_PER_SECOND
+	gStarSpeed  = Grid.get_cell_dim().x * Globals.STAR_TILES_PER_SECOND
 	
 	gScoreTarget = level.targetScore
 	gLimit       = level.limit
@@ -184,20 +194,6 @@ func get_blocks_overview():
 
 	return blocksOverview
 
-func are_blocks_moving():
-	for block in gBlocks:
-		if block.is_moving():
-			return true
-	
-	return false
-
-func are_blocks_busy():
-	for block in gBlocks:
-		if block.is_busy():
-			return true
-	
-	return false
-
 func is_full():
 	for block in gBlocks:
 		if block.is_empty():
@@ -215,7 +211,7 @@ func shuffle():
 	for block in gBlocks:
 		if block.is_basic():
 			var newType = Globals.get_random_block([ block.get_type() ], 0.0)
-			block.start_clear(newType)
+			block.clear_smooth(newType)
 
 func fill_block_smart(blockIndex):
 	# This makes sure a new block is different from its left and above block
@@ -234,7 +230,7 @@ func fill_block_smart(blockIndex):
 
 func fill_smart():
 	for gridIndex in Grid.get_count():
-		gBlocks[gridIndex].clear()
+		gBlocks[gridIndex].clear_instant()
 
 	for blockIndex in gBlocks.size():
 		fill_block_smart(blockIndex)
@@ -388,15 +384,17 @@ func process_combo(comboBlocks):
 	var score = comboBlocks.size() + (comboBlocks.size() - 3)
 	increase_score(score, Grid.get_center_from_combo(comboBlocks))
 	
-	if comboBlocks.size() == 4:
-		gBlocks[comboBlocks.pop_at(0)].start_clear(Globals.BLOCK_SAW)
+	if   comboBlocks.size() == 4:
+		gBlocks[comboBlocks.pop_at(0)].clear_smooth(Globals.BLOCK_RAINBOW)
 	elif comboBlocks.size() == 5:
-		gBlocks[comboBlocks.pop_at(0)].start_clear(Globals.BLOCK_BOMB)
-	elif comboBlocks.size() > 5:
-		gBlocks[comboBlocks.pop_at(0)].start_clear(Globals.BLOCK_STAR)
+		gBlocks[comboBlocks.pop_at(0)].clear_smooth(Globals.BLOCK_SAW)
+	elif comboBlocks.size() == 6:
+		gBlocks[comboBlocks.pop_at(0)].clear_smooth(Globals.BLOCK_BOMB)
+	elif comboBlocks.size() >  6:
+		gBlocks[comboBlocks.pop_at(0)].clear_smooth(Globals.BLOCK_STAR)
 	
 	for comboIndex in comboBlocks.size():
-		gBlocks[comboBlocks[comboIndex]].start_clear()
+		gBlocks[comboBlocks[comboIndex]].clear_smooth()
 
 func process_board():
 	if !is_full():
@@ -425,13 +423,16 @@ func restart_check_for_swap_combos():
 	var blocksOverview = get_blocks_overview()
 	Logic.restart_check_for_swap_combos(blocksOverview)
 
-func move_block(blockIndex, direction):
+func move_block_index(blockIndex, targetIndex):
+	if Grid.has_index(blockIndex) && Grid.has_index(targetIndex):
+		var block = gBlocks[blockIndex]; var target = gBlocks[targetIndex]
+		if !block.is_gap() && !target.is_gap():
+			block.set_z_index(Z_BLOCK_SWAP_SOURCE)
+			block.start_move(target.get_position(), Z_BLOCK, gBlockSpeed)
+
+func move_block_dir(blockIndex, direction):
 	if Grid.has_next_index(blockIndex, direction):
-		var nextIndex = Grid.get_next_index(blockIndex, direction)
-		var nextBlock = gBlocks[nextIndex]
-		if !nextBlock.is_gap():
-			var block = gBlocks[blockIndex]
-			block.start_move(nextBlock.get_position(), block.get_z_index(), gBlockSpeed)
+		move_block_index(blockIndex, Grid.get_next_index(blockIndex, direction))
 
 func move_bomb(blockIndex, direction):
 	# TODO: this can cause errors when signal are already connected or not connected yet
@@ -439,32 +440,34 @@ func move_bomb(blockIndex, direction):
 	gBlocks[blockIndex].moved.connect(_on_bomb_moved.bind(blockIndex, targetIndex))
 	gBlocks[blockIndex].moved.disconnect(_on_block_moved)
 	
-	move_block(blockIndex, direction)
+	move_block_dir(blockIndex, direction)
 
-func swap_blocks(aIndex, bIndex):
-	var aPos = Grid.center_pos_from_index(aIndex)
-	var aZ   = gBlocks[aIndex].get_z_index()
+func swap_blocks(sourceIndex, targetIndex, fakeSwap = false):
+	var sourceBlock = gBlocks[sourceIndex]
+	var targetBlock = gBlocks[targetIndex]
 	
-	var bPos = Grid.center_pos_from_index(bIndex)
-	var bZ   = gBlocks[bIndex].get_z_index()
-
-	if !gBlocks[aIndex].is_empty():
-		gBlocks[aIndex].start_move(bPos, bZ, gBlockSpeed)
-		gBlocks[aIndex].set_z_index(aZ + 2)
+	var sourcePos:Vector2 = Grid.center_pos_from_index(sourceIndex)
+	var targetPos:Vector2 = Grid.center_pos_from_index(targetIndex)
+	
+	var sourceMoves:Array[Vector2] = [ targetPos ]; var targetMoves:Array[Vector2] = [ sourcePos ]
+	if fakeSwap: sourceMoves.push_back(sourcePos); targetMoves.push_back(targetPos)
+	
+	if !sourceBlock.is_empty():
+		sourceBlock.set_z_index(Z_BLOCK_SWAP_SOURCE)
+		sourceBlock.start_moves(sourceMoves, Z_BLOCK, gBlockSpeed)
 	else:
-		gBlocks[aIndex].set_position(bPos)
-		gBlocks[aIndex].set_z_index(bZ)
+		sourceBlock.set_position(sourceMoves.back())
 	
-	if !gBlocks[bIndex].is_empty():
-		gBlocks[bIndex].start_move(aPos, aZ, gBlockSpeed)
-		gBlocks[bIndex].set_z_index(bZ + 1)
+	if !targetBlock.is_empty():
+		targetBlock.set_z_index(Z_BLOCK_SWAP_TARGET)
+		targetBlock.start_moves(targetMoves, Z_BLOCK, gBlockSpeed)
+		
 	else:
-		gBlocks[bIndex].set_position(aPos)
-		gBlocks[bIndex].set_z_index(aZ)
+		targetBlock.set_position(targetMoves.back())
 	
-	var aBlock = gBlocks[aIndex]
-	gBlocks[aIndex] = gBlocks[bIndex]
-	gBlocks[bIndex] = aBlock
+	if !fakeSwap:
+		gBlocks[sourceIndex] = targetBlock
+		gBlocks[targetIndex] = sourceBlock
 
 func spawn_saw(gridIndex, direction):
 	if direction != Globals.DIR_NONE:
@@ -494,15 +497,15 @@ func destroy_area(gridCoor, width, height):
 				
 				if block.can_swap() && !block.is_clearing():
 					if block.get_type() == Globals.BLOCK_STAR:
-						activate_star(blockIndex, Globals.BLOCK_BOMB)
+						activate_star_from_special(blockIndex, Globals.BLOCK_BOMB)
 					elif block.is_special():
 						use_special_block(blockIndex, Grid.dir_to_coor(gridCoor, blockCoor), 0)
 					else:
 						increase_score(block.get_score(), Grid.center_pos_from_coor(blockCoor))
-						block.start_clear()
+						block.clear_smooth()
 
 func explode_bomb(gridIndex, width := 3, height := 3):
-	var bomb = gBlocks[gridIndex]; bomb.clear()
+	var bomb = gBlocks[gridIndex]; bomb.clear_instant()
 	
 	if  bomb.moved.is_connected(_on_bomb_moved):  bomb.moved.disconnect(_on_bomb_moved)
 	if !bomb.moved.is_connected(_on_block_moved): bomb.moved.connect(_on_block_moved)
@@ -519,73 +522,117 @@ func explode_bomb(gridIndex, width := 3, height := 3):
 	explosionAnim.set_z_index(Z_EXPLOSION); explosionAnim.set_position(explosionCenter)
 	explosionAnim.play()
 
-func activate_star(gridIndex, targetType, initialTargets := []):
-	# NOTE: only allow one star to be active at a time
-	if gStarState != StarState.IDLE: return
+func get_star_transform_count() -> int:
+	var nonGaps = 0
+	for block in gBlocks:
+		if !block.is_gap(): nonGaps += 1
 	
-	gStarState = StarState.ACTIVE
-	var clearType = Globals.BLOCK_EMPTY
+	return mini(ceili(nonGaps * Globals.STAR_TRANSFORM_RATE), nonGaps)
+
+func activate_star(starIndex, targetIndex, targetType = Globals.BLOCK_EMPTY):
+	if gStarState != StarState.IDLE:
+		print("!! only one star allowed to be active at a time !!"); return
 	
-	# spin star itself and initial targets
-	var star = gBlocks[gridIndex]; star.start_spin()
-	for blockIndex in initialTargets: gBlocks[blockIndex].start_spin()
+	if (starIndex == targetIndex) && !Globals.block_can_swap(targetType):
+		print("!! invalid parameters, cannot determine clearType !!"); return
 	
-	# collect targets to be made active
+	# NOTE: since this is quite an elaborate process, im gonna put a lot of comments
+	gStarState = StarState.WAITING
+	
+	# move star onto target if needed
+	if starIndex != targetIndex:
+		move_block_index(starIndex, targetIndex)
+		await gBlocks[starIndex].moved
+	
+	# set transformType
+	targetType = gBlocks[targetIndex].get_type() if (targetType == Globals.BLOCK_EMPTY) else targetType
+	var transformType = Globals.BLOCK_EMPTY
+	
+	# create star instance
+	var star = starScene.instantiate()
+	star.set_position(gBlocks[starIndex].get_position()); star.set_z_index(Z_STAR)
+	add_child(star)
+	
+	# clear the star/target blocks
+	gBlocks[starIndex].clear_instant(); gBlocks[targetIndex].clear_instant()
+	star.activate()
+	
+	# wait for the board to be fully processed
+	while !is_full || !are_blocks_settled():
+		await Globals.async_wait(Globals.STAR_IDLE_TIME)
+	
+	# collect target to be cleared
+	gStarState = StarState.TARGETING
+	
 	var targets = []
 	if Globals.block_is_basic(targetType):
+		# NOTE: if transform is basic, we target all of that type
 		for blockIndex in gBlocks.size():
 			if gBlocks[blockIndex].get_type() == targetType:
 				targets.push_back(blockIndex)
 	elif targetType == Globals.BLOCK_STAR:
+		# NOTE: if transform is star, we target ALL combo blocks
 		for blockIndex in gBlocks.size():
 			if gBlocks[blockIndex].can_combo():
 				targets.push_back(blockIndex)
 	elif Globals.block_is_special(targetType) || Globals.block_is_rainbow(targetType):
-		clearType = targetType
+		# NOTE: if transform is special or rainbow, we transform part of the blocks based on transform rate
+		transformType = targetType
 		var potentialTargets = []
-		
 		for blockIndex in gBlocks.size():
-			if gBlocks[blockIndex].is_settled && gBlocks[blockIndex].can_combo():
+			if gBlocks[blockIndex].is_settled() && gBlocks[blockIndex].can_combo():
 				potentialTargets.push_back(blockIndex)
 		
-		var count = potentialTargets.size(); potentialTargets.shuffle()
-		potentialTargets.resize(min(count, ceil(count * Globals.STAR_TRANSFORM_RATE)))
+		var count = potentialTargets.size()
+		var maxCount = get_star_transform_count()
+		
+		potentialTargets.shuffle()
+		potentialTargets.resize(min(count, maxCount))
 		targets.append_array(potentialTargets)
 	else:
 		print("missing star interaction!")
 	
-	# active all targets in order
-	var selectTime = Globals.STAR_SELECT_TIME
+	# activate all targets randomly
+	var starSpeed = gStarSpeed
 	var activeTargets = []
+	targets.shuffle()
 	
-	while (gStarState == StarState.ACTIVE) && targets.size():
-		await Globals.async_wait(selectTime)
-		selectTime /= Globals.STAR_SELECT_SPEEDUP
+	while !gStopStar && targets.size():
+		star.start_move(gBlocks[targets.front()].get_position(), starSpeed)
+		starSpeed *= Globals.STAR_SPEEDUP
+		await star.moved
 		
-		var blockIndex = targets.pop_front()
-		activeTargets.push_back(blockIndex)
-		gBlocks[blockIndex].start_spin()
+		gBlocks[targets.front()].suspend_for_star()
+		activeTargets.push_back(targets.pop_front())
 	
-	# cleanup and scoring
-	if gStarState == StarState.ACTIVE:
-		selectTime = Globals.STAR_SELECT_TIME
-		
-		for blockIndex in activeTargets:
-			await Globals.async_wait(selectTime)
-			selectTime /= Globals.STAR_SELECT_SPEEDUP
-			
-			increase_score(gBlocks[blockIndex].get_score(), Grid.center_pos_from_index(blockIndex))
-			gBlocks[blockIndex].start_clear(clearType)
-		
-		star.start_clear(clearType);
-		for blockIndex in initialTargets: gBlocks[blockIndex].start_clear(clearType)
+	# move star to center of board
+	if !gStopStar:
+		star.start_move(Grid.rect.get_center(), gStarSpeed)
+		await star.moved
 	
+	# linger in center of board
+	var lingerTime = 0.0
+	while !gStopStar && (lingerTime < Globals.STAR_LINGER):
+		await Globals.async_wait(Globals.STAR_IDLE_TIME)
+		lingerTime += Globals.STAR_IDLE_TIME
+	
+	# clear and score all targets
+	gStarState = StarState.CLEARING
+	var clearSpeed = Globals.STAR_CLEAR_SPEED
+	
+	while !gStopStar && activeTargets.size():
+		await Globals.async_wait(clearSpeed)
+		clearSpeed /= Globals.STAR_SPEEDUP
+		
+		var blockIndex = activeTargets.pop_front()
+		increase_score(gBlocks[blockIndex].get_score(), Grid.center_pos_from_index(blockIndex))
+		gBlocks[blockIndex].clear_smooth(transformType)
+	
+	star.clear_smooth()
 	gStarState = StarState.IDLE
 
-func activate_star_from_index(gridIndex, targetIndex):
-	var targetType = gBlocks[targetIndex].get_type()
-	var initialTargets = [ targetIndex ];
-	activate_star(gridIndex, targetType, initialTargets)
+func activate_star_from_special(gridIndex, blockType):
+	activate_star(gridIndex, gridIndex, blockType)
 
 func use_special_block(blockIndex, direction, moveCost = 1):
 	match gBlocks[blockIndex].get_type():
@@ -594,7 +641,7 @@ func use_special_block(blockIndex, direction, moveCost = 1):
 				var block = gBlocks[blockIndex]
 				if block.can_swap():
 					increase_move_count(moveCost)
-					block.clear()
+					block.clear_instant()
 			else:
 				gBlocks[blockIndex].start_shake()
 		Globals.BLOCK_BOMB:
@@ -607,17 +654,17 @@ func use_special_block(blockIndex, direction, moveCost = 1):
 		Globals.BLOCK_STAR:
 			if Grid.has_next_index(blockIndex, direction) && direction != Globals.DIR_NONE:
 				increase_move_count(moveCost)
-				activate_star_from_index(blockIndex, Grid.get_next_index(blockIndex, direction))
+				activate_star(blockIndex, Grid.get_next_index(blockIndex, direction))
 			else:
 				gBlocks[blockIndex].start_shake()
 
-func can_manually_swap(aIndex, bIndex):
-	var aBlock = gBlocks[aIndex]; var bBlock = gBlocks[bIndex]
-	var aValidType = Globals.block_can_swap(aBlock.get_type())
-	var bValidType = Globals.block_can_swap(bBlock.get_type())
+func can_manually_swap(sourceIndex, targetIndex):
+	var sourceBlock = gBlocks[sourceIndex]; var targetBlock = gBlocks[targetIndex]
+	var sourceValid = Globals.block_can_swap(sourceBlock.get_type())
+	var targetValid = Globals.block_can_swap(targetBlock.get_type())
 	
-	var settled = (gBlocks[aIndex].is_settled() && gBlocks[bIndex].is_settled())
-	return (aValidType && bValidType && settled)
+	var settled = (gBlocks[sourceIndex].is_settled() && gBlocks[targetIndex].is_settled())
+	return (sourceValid && targetValid && settled)
 
 func try_block_move(blockIndex, direction):
 	if gBlocks[blockIndex].is_special():
@@ -635,15 +682,8 @@ func try_block_move(blockIndex, direction):
 		if !comboAfterSwap:
 			comboAfterSwap = Logic.find_combo_at_index_in_overview(swapIndex, blocksOverview)
 		
-		if comboAfterSwap:
-			increase_move_count(1) # TODO: should combo-less moves also use up a move? as a punishment?
-			swap_blocks(blockIndex, swapIndex)
-		else: # fake move attempt
-			var block = gBlocks[blockIndex]; var blockPos = block.get_position()
-			var swapBlock = gBlocks[swapIndex]; var swapBlockPos = swapBlock.get_position()
-			
-			block.start_moves([swapBlockPos, blockPos], block.get_z_index(), gBlockSpeed)
-			swapBlock.start_moves([blockPos, swapBlockPos], swapBlock.get_z_index(), gBlockSpeed)
+		increase_move_count(1) # NOTE: increase move count even without combo
+		swap_blocks(blockIndex, swapIndex, !comboAfterSwap)
 
 func select_block(blockIndex):
 	gSelectedBlock = blockIndex
@@ -654,14 +694,14 @@ func deselect_block():
 func is_block_selected():
 	return ((gSelectedBlock > -1) && (gSelectedBlock < gBlocks.size()))
 
-func any_specials_running():
+func are_specials_running():
 	return ((gSawCount > 0) || (gStarState != StarState.IDLE))
 
 func board_paused():
 	return ((gBoardState == BoardState.UNLOADED) || Engine.is_editor_hint())
 
 func input_allowed():
-	var allowed = (!board_paused() && !any_specials_running() && (gBoardState == BoardState.PLAYING))
+	var allowed = (!board_paused() && !are_specials_running() && (gBoardState == BoardState.PLAYING))
 	if (gLimitType == Globals.Limit.MOVES): allowed = allowed && (get_moves_remaining() > 0)
 	if (gLimitType == Globals.Limit.TIME ): allowed = allowed && (get_time_remaining()  > 0.0)
 	
@@ -685,7 +725,20 @@ func _input(event):
 				deselect_block()
 
 		if is_block_selected():
-			gTouchPos = event.position
+			var centerPos = Grid.center_pos_from_index(gSelectedBlock)
+			var posDiff = event.position - centerPos
+			
+			if   posDiff.x < (-Grid.get_cell_dim().x * 0.75):
+				try_block_move(gSelectedBlock, Globals.DIR_LEFT); deselect_block()
+			elif posDiff.x > ( Grid.get_cell_dim().x * 0.75):
+				try_block_move(gSelectedBlock, Globals.DIR_RIGHT); deselect_block()
+			elif posDiff.y < (-Grid.get_cell_dim().y * 0.75):
+				try_block_move(gSelectedBlock, Globals.DIR_ABOVE); deselect_block()
+			elif posDiff.y > ( Grid.get_cell_dim().y * 0.75):
+				try_block_move(gSelectedBlock, Globals.DIR_BELOW); deselect_block()
+
+func board_progress_allowed():
+	return (!are_specials_running() || (gStarState == StarState.WAITING))
 
 func _process(delta: float) -> void:
 	if !board_paused():
@@ -698,45 +751,29 @@ func _process(delta: float) -> void:
 		for block in gBlocks:
 			block.progress(simpleDelta)
 		
-		if !any_specials_running():
-			# NOTE: in this code ordering, blocks can be moved while the board isn't settled
-			if is_block_selected():
-				var centerPos = Grid.center_pos_from_index(gSelectedBlock)
-				var posDiff = gTouchPos - centerPos
-				
-				if   posDiff.x < (-Grid.get_cell_dim().x * 0.75):
-					try_block_move(gSelectedBlock, Globals.DIR_LEFT); deselect_block()
-				elif posDiff.x > ( Grid.get_cell_dim().x * 0.75):
-					try_block_move(gSelectedBlock, Globals.DIR_RIGHT); deselect_block()
-				elif posDiff.y < (-Grid.get_cell_dim().y * 0.75):
-					try_block_move(gSelectedBlock, Globals.DIR_ABOVE); deselect_block()
-				elif posDiff.y > ( Grid.get_cell_dim().y * 0.75):
-					try_block_move(gSelectedBlock, Globals.DIR_BELOW); deselect_block()
-			
-			# TODO: create better solution for handling try_block_move() function activating specials
-			if !any_specials_running():
-				if gCheckBoard:
-					process_board()
-					gCheckBoard = false
-				elif are_blocks_settled():
-					if Logic.should_refresh(): # NOTE: check if board needs to be shuffled
-						clear_score_bonus()
-						refreshing_board.emit(); shuffle()
-						Logic.refresh_executed()
-					elif gBoardState == BoardState.PLAYING: # NOTE: check win/loss condition
-						# TODO: if starting a star on the last move, it does not seem to get played out. FIX
-						var unlimited        = (gLimitType == Globals.Limit.NONE)
-						var moveLimitReached = (gLimitType == Globals.Limit.MOVES) && (get_moves_remaining() <= 0)
-						var timeLimitReached = (gLimitType == Globals.Limit.TIME ) && (get_time_remaining()  <= 0.0)
-						var limitReached     = (moveLimitReached || timeLimitReached)
-						var scoreReached     = (gScore >= gScoreTarget)
-						
-						if scoreReached && (limitReached || unlimited):
-							gBoardState = BoardState.VICTORY
-							victory.emit()
-						elif !scoreReached && limitReached:
-							gBoardState = BoardState.DEFEAT
-							defeat.emit()
+		if board_progress_allowed():
+			if gCheckBoard:
+				process_board()
+				gCheckBoard = false
+			elif are_blocks_settled() && !are_specials_running():
+				if Logic.should_refresh(): # NOTE: check if board needs to be shuffled
+					clear_score_bonus()
+					refreshing_board.emit(); shuffle()
+					Logic.refresh_executed()
+				elif gBoardState == BoardState.PLAYING: # NOTE: check win/loss condition
+					# TODO: if starting a star on the last move, it does not seem to get played out. FIX
+					var unlimited        = (gLimitType == Globals.Limit.NONE)
+					var moveLimitReached = (gLimitType == Globals.Limit.MOVES) && (get_moves_remaining() <= 0)
+					var timeLimitReached = (gLimitType == Globals.Limit.TIME ) && (get_time_remaining()  <= 0.0)
+					var limitReached     = (moveLimitReached || timeLimitReached)
+					var scoreReached     = (gScore >= gScoreTarget)
+					
+					if scoreReached && (limitReached || unlimited):
+						gBoardState = BoardState.VICTORY
+						victory.emit()
+					elif !scoreReached && limitReached:
+						gBoardState = BoardState.DEFEAT
+						defeat.emit()
 
 func _on_block_cleared(): gCheckBoard = true
 func _on_block_moved():   gCheckBoard = true
@@ -746,7 +783,7 @@ func _on_saw_hit_block(coor, dir) -> void:
 	var blockIndex = Grid.index_from_coor(coor)
 	var block = gBlocks[blockIndex]
 	
-	if block.can_swap():
+	if block.can_swap() && !block.is_busy():
 		if block.get_type() == Globals.BLOCK_SAW:
 			if ((dir == Globals.DIR_LEFT) || (dir == Globals.DIR_RIGHT)):
 				spawn_saw(blockIndex, Globals.DIR_ABOVE)
@@ -755,14 +792,14 @@ func _on_saw_hit_block(coor, dir) -> void:
 				spawn_saw(blockIndex, Globals.DIR_LEFT)
 				spawn_saw(blockIndex, Globals.DIR_RIGHT)
 			
-			block.clear()
+			block.clear_instant()
 		elif block.get_type() == Globals.BLOCK_BOMB:
 			explode_bomb(blockIndex)
 		elif block.get_type() == Globals.BLOCK_STAR:
-			activate_star(blockIndex, Globals.BLOCK_SAW)
+			activate_star_from_special(blockIndex, Globals.BLOCK_SAW)
 		else:
 			increase_score(gBlocks[blockIndex].get_score(), Grid.center_pos_from_index(blockIndex))
-			gBlocks[blockIndex].start_clear()
+			gBlocks[blockIndex].clear_smooth()
 
 func _on_saw_stopped() -> void:
 	gSawCount -= 1
@@ -770,17 +807,17 @@ func _on_saw_stopped() -> void:
 
 func _on_bomb_moved(bombIndex, targetIndex) -> void:
 	if gBlocks[targetIndex].get_type() == Globals.BLOCK_SAW:
-		gBlocks[targetIndex].clear()
+		gBlocks[targetIndex].clear_instant()
 		explode_bomb(bombIndex)
 		
 		for dir in Globals.dirRange:
 			spawn_saw(targetIndex, dir)
 	elif gBlocks[targetIndex].get_type() == Globals.BLOCK_BOMB:
-		gBlocks[targetIndex].clear()
+		gBlocks[targetIndex].clear_instant()
 		explode_bomb(bombIndex, 5, 5)
 	elif gBlocks[targetIndex].get_type() == Globals.BLOCK_STAR:
-		gBlocks[targetIndex].clear()
+		gBlocks[targetIndex].clear_instant()
 		explode_bomb(bombIndex)
-		activate_star(targetIndex, Globals.BLOCK_BOMB)
+		activate_star_from_special(targetIndex, Globals.BLOCK_BOMB)
 	else:
 		explode_bomb(bombIndex)

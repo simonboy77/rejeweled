@@ -1,7 +1,7 @@
 @tool
 extends Node
 
-# TODO: rewrite this to use integer instead of floats
+# TODO: rewrite this to use Vector2i for coor and keep Vector2 for pos
 
 var layout = Vector2(); var cellDim = Vector2()
 var rect = Rect2()

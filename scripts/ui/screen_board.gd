@@ -113,7 +113,7 @@ func _on_victory():
 	GameState.register_level_result(true, Board.get_score())
 	
 	ResultLabel.set_text("Victory!")
-	NextButton.set_disabled(!GameState.has_next_level()) # TODO: set text to "Next World" when appropriate
+	NextButton.set_disabled(!GameState.has_next_level())
 	Overlay.show()
 
 func _on_defeat():
