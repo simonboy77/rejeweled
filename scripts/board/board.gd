@@ -4,12 +4,6 @@ extends Control
 # TODO: it would be cool if a combo produced an outline for a second or so. should this be above or below
 # the blocks?
 
-# TODO: alternative way of handling star (would require setting up the tiles):
-# - instead of spinning selected blocks, it lights up selected tiles
-# - blocks can keep falling and processing while the tiles are highlighted, but no moves can be made
-# - once the board is filled and settled, the blocks on the selected tiles pop
-
-# TODO: see if more code can be moved to BoardLogic
 # TODO: better handling of when Board is allowed to do what. like input_allowed and specials and stuff
 
 var Grid  = preload("res://scripts/board/board_grid.gd" ).new()
@@ -64,6 +58,7 @@ func reset():
 		while gStarState != StarState.IDLE: await Globals.async_wait(0.1)
 	
 	gStopStar = false
+	Logic.stop_swap_combo_check_thread()
 	
 	gCheckBoard = false; gBoardState = BoardState.UNLOADED
 	gSelectedBlock = -1
@@ -142,8 +137,8 @@ func load_level_object(level:Level):
 			block.set_type(blockType)
 			gBlocks.append(block)
 	
-	calc_block_paths()
-	calc_sorted_path_lengths()
+	Logic.calc_block_paths(gBlocks, gBlockPaths)
+	Logic.calc_sorted_path_lengths(gBlockPaths, gBlocksByPathLength)
 	gCheckBoard = true
 	gBoardState = BoardState.PLAYING
 	
@@ -183,16 +178,6 @@ func increase_score(increase, boardPos:Vector2):
 		var popupText = popupTextScene.instantiate(); add_child(popupText)
 		popupText.set_z_index(Z_NUMBERS)
 		popupText.start(boardPos, Grid.cellDim, "+%d" % increase)
-
-func get_blocks_overview():
-	var blocksOverview = []
-	for block in gBlocks:
-		if block.is_settled():
-			blocksOverview.append(block.get_type())
-		else:
-			blocksOverview.append(Globals.BLOCK_EMPTY)
-
-	return blocksOverview
 
 func is_full():
 	for block in gBlocks:
@@ -313,73 +298,6 @@ func fill_empty_slots():
 			else:
 				path_block(Grid.get_next_index(blockIndex, direction))
 
-func calc_block_paths():
-	# TODO: this has be optimizable
-	gBlockPaths.clear()
-	gBlockPaths.resize(Grid.get_count())
-	
-	for col in Grid.get_cols():
-		var blockIndex = Grid.index_from_coor(Vector2(col, 0))
-		if !gBlocks[blockIndex].is_gap():
-			gBlockPaths[blockIndex].push_front(Globals.DIR_ABOVE)
-	
-	var allPathed = false
-	var pathDepth = 1
-	
-	while(!allPathed):
-		allPathed = true
-		
-		for pathIndex in gBlockPaths.size():
-			var path = gBlockPaths[pathIndex]
-			if path.size() == pathDepth:
-				for dir in Globals.dirRange:
-					if Grid.has_next_index(pathIndex, dir):
-						var nextIndex = Grid.get_next_index(pathIndex, dir)
-						if gBlockPaths[nextIndex].size() == 0 && !gBlocks[nextIndex].is_gap():
-							allPathed = false
-							gBlockPaths[nextIndex] = path.duplicate()
-							gBlockPaths[nextIndex].push_front(Globals.opposite_direction(dir))
-		
-		pathDepth += 1
-
-func calc_sorted_path_lengths():
-	gBlocksByPathLength.clear()
-	
-	var pathLengths = []
-	for pathIndex in gBlockPaths.size():
-		pathLengths.push_back(gBlockPaths[pathIndex].size())
-	
-	var stillPaths = true
-	while(stillPaths):
-		var longestPath = 0
-		var longestPathIndex = 0
-		for pathIndex in pathLengths.size():
-			if pathLengths[pathIndex] > longestPath:
-				longestPath = pathLengths[pathIndex]
-				longestPathIndex = pathIndex
-		
-		if longestPath > 0:
-			gBlocksByPathLength.push_back(longestPathIndex)
-			pathLengths[longestPathIndex] = 0
-		else:
-			stillPaths = false
-
-func get_all_combos():
-	var comboList = []; var blockInCombo = []
-	blockInCombo.resize(gBlocks.size()); blockInCombo.fill(false)
-	
-	for row in Grid.get_rows():
-		for col in Grid.get_cols():
-			var blockIndex = Grid.index_from_coor(Vector2(col, row))
-			if !blockInCombo[blockIndex] && gBlocks[blockIndex].can_swap():
-				var comboBlocks = [] # stores indexes of all blocks in combo
-				if find_combo_at_index(blockIndex, comboBlocks):
-					comboList.append(comboBlocks)
-					for comboBlockIndex in comboBlocks:
-						blockInCombo[comboBlockIndex] = true
-	
-	return comboList
-
 func process_combo(comboBlocks):
 	var score = comboBlocks.size() + (comboBlocks.size() - 3)
 	increase_score(score, Grid.get_center_from_combo(comboBlocks))
@@ -400,28 +318,12 @@ func process_board():
 	if !is_full():
 		fill_empty_slots()
 	else:
-		var comboList = get_all_combos()
+		var comboList = Logic.get_all_combos(gBlocks)
 		for comboBlocks in comboList: # clear all combo's
 			process_combo(comboBlocks)
 		
 		if are_blocks_settled() && (comboList.size() == 0):
-			restart_check_for_swap_combos()
-
-func find_combo_at_index(blockIndex, comboBlocks := []):
-	var blocksOverview = get_blocks_overview()
-	return Logic.find_combo_at_index_in_overview(blockIndex, blocksOverview, comboBlocks)
-
-func swap_overview_blocks(blocksOverview, blockIndex, swapIndex):
-	var blockType = blocksOverview[blockIndex]
-	blocksOverview[blockIndex] = blocksOverview[swapIndex]
-	blocksOverview[swapIndex]  = blockType
-
-func stop_check_for_combos():
-	Logic.stop_check_for_combos()
-
-func restart_check_for_swap_combos():
-	var blocksOverview = get_blocks_overview()
-	Logic.restart_check_for_swap_combos(blocksOverview)
+			Logic.restart_swap_combo_check_thread(gBlocks)
 
 func move_block_index(blockIndex, targetIndex):
 	if Grid.has_index(blockIndex) && Grid.has_index(targetIndex):
@@ -659,31 +561,27 @@ func use_special_block(blockIndex, direction, moveCost = 1):
 				gBlocks[blockIndex].start_shake()
 
 func can_manually_swap(sourceIndex, targetIndex):
-	var sourceBlock = gBlocks[sourceIndex]; var targetBlock = gBlocks[targetIndex]
-	var sourceValid = Globals.block_can_swap(sourceBlock.get_type())
-	var targetValid = Globals.block_can_swap(targetBlock.get_type())
+	var canSwap = true
+	var source  = gBlocks[sourceIndex]; var target = gBlocks[targetIndex]
 	
-	var settled = (gBlocks[sourceIndex].is_settled() && gBlocks[targetIndex].is_settled())
-	return (sourceValid && targetValid && settled)
+	canSwap = (canSwap && (sourceIndex != targetIndex))
+	canSwap = (canSwap && Globals.block_can_swap(source.get_type()))
+	canSwap = (canSwap && Globals.block_can_swap(target.get_type()))
+	canSwap = (canSwap && (source.is_settled() && target.is_settled()))
+	
+	return canSwap
 
 func try_block_move(blockIndex, direction):
 	if gBlocks[blockIndex].is_special():
-		use_special_block(blockIndex, direction)
-		return
+		use_special_block(blockIndex, direction); return
 	
-	var swapIndex = blockIndex
-	if Grid.has_next_index(blockIndex, direction): swapIndex = Grid.get_next_index(blockIndex, direction)
-
-	if (swapIndex != blockIndex) && can_manually_swap(blockIndex, swapIndex):
-		var blocksOverview = get_blocks_overview()
-		swap_overview_blocks(blocksOverview, blockIndex, swapIndex)
+	if Grid.has_next_index(blockIndex, direction):
+		var swapIndex = Grid.get_next_index(blockIndex, direction)
+		if can_manually_swap(blockIndex, swapIndex):
+			var comboAfterSwap = Logic.has_combo_after_swap(gBlocks, blockIndex, swapIndex)
 		
-		var comboAfterSwap = Logic.find_combo_at_index_in_overview(blockIndex, blocksOverview)
-		if !comboAfterSwap:
-			comboAfterSwap = Logic.find_combo_at_index_in_overview(swapIndex, blocksOverview)
-		
-		increase_move_count(1) # NOTE: increase move count even without combo
-		swap_blocks(blockIndex, swapIndex, !comboAfterSwap)
+			increase_move_count(1) # NOTE: increase move count even without combo
+			swap_blocks(blockIndex, swapIndex, !comboAfterSwap)
 
 func select_block(blockIndex):
 	gSelectedBlock = blockIndex
