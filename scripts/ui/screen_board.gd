@@ -11,8 +11,10 @@ var LevelLabel = null; var RefreshLabel = null
 var ScoreBar = null; var ScoreLabelVal = null; var ScoreLabelDesc = null
 var LimitBar = null; var LimitLabelVal = null; var LimitLabelDesc = null
 
-var Overlay = null; var ResultLabel = null
-var NextButton = null; var BackButton = null; var RedoButton = null
+var overlayScene = preload("res://scenes/overlay_result.tscn")
+var Overlay = null
+var ResultLabel = null
+var BackButton = null; var RedoButton = null; var NextButton = null
 
 # add the star thresholds to the limitbar (and maybe make it go from green to red with less limit)
 # the scoreBar could also have colour
@@ -29,10 +31,11 @@ func _ready() -> void:
 	ScoreBar = $Bar_Score; ScoreLabelVal = $Bar_Score/Lbl_Val; ScoreLabelDesc = $Bar_Score/Lbl_Desc
 	LimitBar = $Bar_Limit; LimitLabelVal = $Bar_Limit/Lbl_Val; LimitLabelDesc = $Bar_Limit/Lbl_Desc
 	
-	Overlay = $OverlayCanvas; ResultLabel = $OverlayCanvas/Box/Lbl_Result
-	NextButton = $OverlayCanvas/Box/Btn_Next
-	BackButton = $OverlayCanvas/Box/Btn_Back
-	RedoButton = $OverlayCanvas/Box/Btn_Redo
+	Overlay = overlayScene.instantiate(); Overlay.hide(); add_child(Overlay)
+	ResultLabel = Overlay.get_node("Box/Lbl_Result")
+	BackButton  = Overlay.get_node("Box/Btn_Back")
+	RedoButton  = Overlay.get_node("Box/Btn_Redo")
+	NextButton  = Overlay.get_node("Box/Btn_Next")
 	
 	RefreshLabel.hide()
 	Overlay.hide()
@@ -48,6 +51,10 @@ func _ready() -> void:
 	
 	Board.victory.connect(_on_victory)
 	Board.defeat.connect(_on_defeat)
+	
+	BackButton.pressed.connect(%Navigator.back)
+	RedoButton.pressed.connect(load_current_level)
+	NextButton.pressed.connect(load_next_level)
 
 func enter():
 	show()
